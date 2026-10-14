@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHILL ZONE DISTRIBUTION - Заявка на дистрибуцию</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        chillBlue: '#0A84FF',
+                        chillDarkBlue: '#0051D5',
+                        chillBg: '#05070c',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #05070c;
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Fluid Liquid Glass Background Orbs */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            z-index: -1;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 50%, #0c1326 0%, #05070c 100%);
+        }
+
+        .liquid-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.6;
+            animation: floatBlob 25s infinite alternate ease-in-out;
+        }
+
+        .blob-1 {
+            width: 600px;
+            height: 600px;
+            background: rgba(10, 132, 255, 0.45);
+            top: -20%;
+            left: -10%;
+            animation-duration: 22s;
+        }
+
+        .blob-2 {
+            width: 650px;
+            height: 650px;
+            background: rgba(0, 212, 255, 0.35);
+            bottom: -25%;
+            right: -15%;
+            animation-duration: 28s;
+            animation-direction: alternate-reverse;
+        }
+
+        .blob-3 {
+            width: 500px;
+            height: 500px;
+            background: rgba(99, 102, 241, 0.3);
+            top: 30%;
+            left: 30%;
+            animation-duration: 20s;
+            animation-delay: -5s;
+        }
+
+        @keyframes floatBlob {
+            0% { transform: translate(0px, 0px) scale(1) rotate(0deg); }
+            33% { transform: translate(80px, -90px) scale(1.12) rotate(45deg); }
+            66% { transform: translate(-70px, 60px) scale(0.9) rotate(180deg); }
+            100% { transform: translate(50px, 80px) scale(1.05) rotate(360deg); }
+        }
+
+        /* Liquid Glass Panel Effect */
+        .liquid-glass {
+            background: rgba(16, 24, 42, 0.55);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 
+                0 30px 60px rgba(0, 0, 0, 0.7),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        /* Glass Input Refraction */
+        .glass-input {
+            background: rgba(10, 15, 28, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-input:focus {
+            background: rgba(15, 23, 42, 0.85);
+            border-color: rgba(10, 132, 255, 0.6);
+            box-shadow: 0 0 20px rgba(10, 132, 255, 0.25), inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .glow-btn {
+            box-shadow: 0 0 30px rgba(10, 132, 255, 0.45);
+            transition: all 0.3s ease;
+        }
+
+        .glow-btn:hover {
+            box-shadow: 0 0 45px rgba(10, 132, 255, 0.75);
+            transform: translateY(-2px);
+        }
+
+        select option {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 12px;
+        }
+    </style>
+</head>
+<body class="py-10 px-4 sm:px-6 lg:px-8 selection:bg-blue-500 selection:text-white">
+
+    <div class="animated-bg">
+        <div class="liquid-blob blob-1"></div>
+        <div class="liquid-blob blob-2"></div>
+        <div class="liquid-blob blob-3"></div>
+    </div>
+
+    <div class="max-w-xl mx-auto relative z-10">
+        <main class="liquid-glass rounded-[32px] p-6 sm:p-10 relative overflow-hidden">
+            
+            <div class="flex items-center justify-between mb-8 pb-5 border-b border-white/10">
+                <div class="flex items-center space-x-2.5">
+                    <span id="step-indicator" class="bg-blue-600/90 backdrop-blur-md text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-lg border border-blue-400/30">Шаг 1 из 3</span>
+                    <span class="text-xs text-slate-300 font-medium tracking-wide" id="step-title">Информация о релизе</span>
+                </div>
+                <div class="flex space-x-2">
+                    <div id="dot-1" class="w-8 h-2 rounded-full bg-blue-500 shadow-md shadow-blue-500/50 transition-all duration-300"></div>
+                    <div id="dot-2" class="w-2 h-2 rounded-full bg-slate-700/80 transition-all duration-300"></div>
+                    <div id="dot-3" class="w-2 h-2 rounded-full bg-slate-700/80 transition-all duration-300"></div>
+                </div>
+            </div>
+
+            <form id="distribution-form" class="space-y-6" onsubmit="event.preventDefault(); submitForm();">
+                
+                <!-- ШАГ 1: Основная информация -->
+                <div id="step-1-content" class="space-y-5 transition-all duration-300">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-300/90 mb-2">
+                            Наименование релиза <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="release-name" required placeholder="Введите название релиза" 
+                            class="w-full glass-input rounded-2xl px-4 py-3.5 text-white placeholder-slate-500 text-sm focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-300/90 mb-2">
+                            Версия релиза
+                        </label>
+                        <input type="text" id="release-version" placeholder="Remix, Speed Up, prod.by..." 
+                            class="w-full glass-input rounded-2xl px-4 py-3.5 text-white placeholder-slate-500 text-sm focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-300/90 mb-2">
+                            Основной артист <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="main-artist" required placeholder="Artist" 
+                            class="w-full glass-input rounded-2xl px-4 py-3.5 text-white placeholder-slate-500 text-sm focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-300/90 mb-2">
+                            Дополнительные артисты
+                        </label>
+                        <input type="text" id="extra-artists" placeholder="Artist, Artist" 
+                            class="w-full glass-input rounded-2xl px-4 py-3.5 text-white placeholder-slate-500 text-sm focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-300/90 mb-2">
+                            При участии (feat.)
+                        </label>
+                        <input type="text" id="feat-artists" placeholder="Artist feat. Artist" 
+                            class="w-full glass-input rounded-2xl px-4 py-3.5 text-white placeholder-slate-500 text-sm focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-300/90 mb-2">
+                            Жанр <span class="text-red-500">*</span>
+                        </label>
+                        <select id="genre" required class="w-full glass-input rounded-2xl px-4 py-3.5 text-white text-sm focus:outline-none cursor-pointer">
+                            <option value="" disabled selected>Выберите вариант</option>
+                            <option value="Хип-хоп (Hip-Hop)">Хип-хоп (Hip-Hop)</option>
+                            <option value="Рэп (Rap)">Рэп (Rap)</option>
+                            <option value="Дрилл (Drill)">Дрилл (Drill)</option>
+                            <option value="Добрый дрилл">Добрый дрилл</option>
+                            <option value="Трап (Trap)">Трап (Trap)</option>
+                            <option value="Клубный хип-хоп">Клубный хип-хоп</option>
+                            <option value="Андерграунд рэп">Андерграунд рэп</option>
+                            <option value="Поп (Pop)">Поп (Pop)</option>
+                            <option value="Инди-поп (Indie Pop)">Инди-поп (Indie Pop)</option>
+                            <option value="Дэнс-поп">Дэнс-поп</option>
+                            <option value="Электронная музыка (Electronic)">Электронная музыка (Electronic)</option>
+                            <option value="Техно (Techno)">Техно (Techno)</option>
+                            <option value="Хаус (House)">Хаус (House)</option>
+                            <option value="Дип-хаус (Deep House)">Дип-хаус (Deep House)</option>
+                            <option value="Тек-хаус (Tech House)">Тек-хаус (Tech House)</option>
+                            <option value="Транс (Trance)">Транс (Trance)</option>
+                            <option value="Дабстеп (Dubstep)">Дабстеп (Dubstep)</option>
+                            <option value="Фонк (Phonk)">Фонк (Phonk)</option>
+                            <option value="Дрифт фонк (Drift Phonk)">Дрифт фонк (Drift Phonk)</option>
+                            <option value="Рок (Rock)">Рок (Rock)</option>
+                            <option value="Альтернативный рок">Альтернативный рок</option>
+                            <option value="Метал (Metal)">Метал (Metal)</option>
+                            <option value="Панк (Punk)">Панк (Punk)</option>
+                            <option value="R&B">R&B</option>
+                            <option value="Соул (Soul)">Соул (Soul)</option>
+                            <option value="Фанк (Funk)">Фанк (Funk)</option>
+                            <option value="Ло-фай (Lo-Fi)">Ло-фай (Lo-Fi)</option>
+                            <option value="Эмбиент (Ambient)">Эмбиент (Ambient)</option>
+                            <option value="Синтвейв (Synthwave)">Синтвейв (Synthwave)</option>
+                            <option value="Чиллаут (Chillout)">Чиллаут (Chillout)</option>
+                            <option value="Акустика">Акустика</option>
+                            <option value="Шансон">Шансон</option>
+                            <option value="Регги">Регги</option>
+                            <option value="Классическая">Классическая</option>
+                            <option value="Саундтрек">Саундтрек</option>
+                        </select>
+                    </div>
+
+                    <div class="pt-4 flex justify-end">
+                        <button type="button" onclick="nextStep(2)" class="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-semibold px-8 py-3.5 rounded-2xl glow-btn transition flex items-center justify-center space-x-2">
+                            <span>Далее</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ШАГ 2: Авторство и файлы -->
+                <div id="step-2-content" class="space-y-5 hidden transition-all duration-300">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-300/90 mb-2">
+                            Поджанр / Направление
+                        </label>
+                        <select id="subgenre" class="w-full glass-input rounded-2xl px-4 py-3.5 text-white text-sm focus:outline-none cursor-pointer">
+                            <option value="" disabled selected>Выберите вариант (при необходимости)</option>
+                            <option value="Без поджанра">Без поджанра</option>
+                            <option value="Мелодик дрилл">Мелодик дрилл</option>
+                            <option value="UK Дрилл">UK Дрилл</option>
+                            <option value="New York Дрилл">New York Дрилл</option>
+                            <option value="Эмо-рэп">Эмо-рэп</option>
+                            <option value="Бум-бэп">Бум-бэп</option>
+                            <option value="Клауд-рэп">Клауд-рэп</option>
+                            <option value="Мелодик трап">Мелодик трап</option>
+                            <option value="Киберпанк фонк">Киберпанк фонк</option>
+                            <option value="Хаус фонк">Хаус фонк</option>
+                            <option value="Фьючер-басс">Фьючер-басс</option>
+                            <option value="Прогрессив хаус">Прогрессив хаус</option>
+                            <option value="Минимал техно">Минимал техно</option>
+                            <option value="Коммерческий поп">Коммерческий поп</option>
+                            <option value="Хайперпоп">Хайперпоп</option>
+                            <option value="Инди-рок">Инди-рок</option>
+                            <option value="Альтернативный R&B">Альтернативный R&B</option>
+                            <option value="Другое">Другое</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-300/90 mb-2">
+                            Язык произведения <span class="text-red-500">*</span>
+                        </label>
+                        <select id="language" required class="w-full glass-input rounded-2xl px-4 py-3.5 text-white text-sm focus:outline-none cursor-pointer">
+                            <option value="" disabled selected>Выберите вариант</option>
+                            <option value="Русский">Русский</option>
+                            <option value="Английский">Английский</option>
+                            <option value="Испанский">Испанский</option>
+                            <option value="Французский">Французский</option>
+                            <option value="Немецкий">Немецкий</option>
+                            <option value="Инструментал (Без слов)">Инструментал (Без слов)</option>
+                            <option value="Другой">Другой</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-300/90 mb-2">
+                            Автор музыки (Полное ФИО) <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="music-author" required placeholder="Иванов Иван Иванович" 
+                            class="w-full glass-input rounded-2xl px-4 py-3.5 text-white placeholder-slate-500 text-sm focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-300/90 mb-2">
+                            Автор текста (Полное ФИО) <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="text-author" required placeholder="Иванов Иван Иванович" 
+                            class="w-full glass-input rounded-2xl px-4 py-3.5 text-white placeholder-slate-500 text-sm focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-300/90 mb-2">
+                            Наличие ненормативной лексики <span class="text-red-500">*</span>
+                        </label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <label class="flex items-center space-x-3 glass-input p-3.5 rounded-2xl cursor-pointer hover:border-blue-500/50">
+                                <input type="radio" name="explicit" value="Есть" class="w-4 h-4 text-blue-600 focus:ring-blue-500 bg-slate-800 border-slate-600">
+                                <span class="text-sm font-medium text-slate-200">Есть</span>
+                            </label>
+                            <label class="flex items-center space-x-3 glass-input p-3.5 rounded-2xl cursor-pointer hover:border-blue-500/50">
+                                <input type="radio" name="explicit" value="Нету" checked class="w-4 h-4 text-blue-600 focus:ring-blue-500 bg-slate-800 border-slate-600">
+                                <span class="text-sm font-medium text-slate-200">Нету</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-300/90 mb-2">
+                            Аудиофайл (WAV) <span class="text-red-500">*</span>
+                        </label>
+                        <div onclick="document.getElementById('audio-file').click()" class="border-2 border-dashed border-blue-500/30 hover:border-blue-500 bg-slate-900/40 backdrop-blur-md rounded-2xl p-6 text-center cursor-pointer transition group">
+                            <input type="file" id="audio-file" accept=".wav" class="hidden" onchange="handleAudioSelect(this)">
+                            <div class="flex flex-col items-center justify-center space-y-2">
+                                <div class="w-12 h-12 rounded-full bg-blue-500/10 text-blue-400 flex items-center justify-center group-hover:bg-blue-500/20 transition shadow-lg">
+                                    <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
+                                </div>
+                                <p id="audio-file-name" class="text-sm font-semibold text-slate-200">Нажмите для выбора WAV файла</p>
+                                <p class="text-xs text-slate-400">Поддерживаемый формат: WAV</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 flex justify-between space-x-4">
+                        <button type="button" onclick="nextStep(1)" class="w-1/2 glass-input hover:bg-slate-800 text-slate-300 font-semibold py-3.5 rounded-2xl transition">
+                            Назад
+                        </button>
+                        <button type="button" onclick="nextStep(3)" class="w-1/2 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-semibold py-3.5 rounded-2xl glow-btn transition flex items-center justify-center space-x-2">
+                            <span>Далее</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ШАГ 3: Обложка и отправка -->
+                <div id="step-3-content" class="space-y-5 hidden transition-all duration-300">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-300/90">
+                                Обложка <span class="text-red-500">*</span>
+                            </label>
+                            <span class="text-xs text-cyan-400/90 bg-cyan-950/60 backdrop-blur-md border border-cyan-800/50 px-2.5 py-1 rounded-lg">
+                                <i class="fa-solid fa-expand mr-1"></i> 3000 × 3000 px
+                            </span>
+                        </div>
+                        
+                        <div onclick="document.getElementById('cover-file').click()" class="border-2 border-dashed border-blue-500/30 hover:border-blue-500 bg-slate-900/40 backdrop-blur-md rounded-2xl p-6 text-center cursor-pointer transition group relative overflow-hidden">
+                            <input type="file" id="cover-file" accept="image/jpeg, image/png" class="hidden" onchange="handleCoverSelect(this)">
+                            
+                            <div id="cover-placeholder" class="flex flex-col items-center justify-center space-y-2 py-4">
+                                <div class="w-14 h-14 rounded-2xl bg-blue-500/10 text-blue-400 flex items-center justify-center group-hover:scale-105 transition shadow-inner">
+                                    <i class="fa-regular fa-image text-2xl"></i>
+                                </div>
+                                <p class="text-sm font-semibold text-slate-200">Загрузить обложку</p>
+                                <p class="text-xs text-slate-400">JPG, PNG · 3000×3000 · квадрат</p>
+                            </div>
+
+                            <div id="cover-preview-container" class="hidden flex flex-col items-center justify-center">
+                                <img id="cover-preview" src="" alt="Cover preview" class="w-36 h-36 object-cover rounded-xl shadow-2xl border border-white/20 mb-2">
+                                <p id="cover-file-name" class="text-xs font-medium text-cyan-300 truncate max-w-xs"></p>
+                                <span class="text-[10px] text-slate-400 mt-1">Нажмите, чтобы заменить</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-300/90 mb-2">
+                            Дата релиза <span class="text-red-500">*</span>
+                        </label>
+                        <input type="date" id="release-date" required 
+                            class="w-full glass-input rounded-2xl px-4 py-3.5 text-white text-sm focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-300/90 mb-2">
+                            Email <span class="text-red-500">*</span>
+                        </label>
+                        <input type="email" id="email" required placeholder="your@email.com" 
+                            class="w-full glass-input rounded-2xl px-4 py-3.5 text-white placeholder-slate-500 text-sm focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-300/90 mb-2">
+                            Дополнительный текст
+                        </label>
+                        <textarea id="additional-text" rows="3" placeholder="Введите текст..." 
+                            class="w-full glass-input rounded-2xl px-4 py-3.5 text-white placeholder-slate-500 text-sm focus:outline-none resize-none"></textarea>
+                    </div>
+
+                    <div class="pt-4 flex justify-between space-x-4">
+                        <button type="button" onclick="nextStep(2)" class="w-1/2 glass-input hover:bg-slate-800 text-slate-300 font-semibold py-3.5 rounded-2xl transition">
+                            Назад
+                        </button>
+                        <button type="submit" id="submit-btn" class="w-1/2 bg-gradient-to-r from-blue-600 via-cyan-500 to-blue-700 hover:opacity-95 text-white font-bold py-4 rounded-2xl glow-btn transition flex items-center justify-center space-x-2">
+                            <span>Отправить</span>
+                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </form>
+        </main>
+    </div>
+
+    <!-- Модальное окно загрузки -->
+    <div id="loading-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50 hidden opacity-0 transition-opacity duration-300">
+        <div class="liquid-glass max-w-sm w-full rounded-[28px] p-8 text-center shadow-2xl border border-blue-500/30">
+            <div class="w-16 h-16 bg-blue-500/10 text-cyan-400 rounded-full flex items-center justify-center mx-auto mb-5 text-2xl shadow-lg">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Пожалуйста, подождите 🥱</h3>
+        </div>
+    </div>
+
+    <!-- Модальное окно успеха -->
+    <div id="success-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-50 hidden opacity-0 transition-opacity duration-300">
+        <div class="liquid-glass max-w-md w-full rounded-[32px] p-8 text-center shadow-2xl border border-blue-500/30 transform scale-95 transition-transform duration-300" id="modal-content">
+            <div class="w-20 h-20 bg-gradient-to-tr from-cyan-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl shadow-blue-500/40 text-white text-3xl">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-white mb-2">Заявка успешно отправлена!</h3>
+            <p class="text-slate-300 text-sm mb-6">Ваш релиз передан на модерацию в Chill Zone Distribution. Статус заявки придет вам на электронную почту</p>
+            <button onclick="closeModal()" class="w-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-semibold py-3.5 rounded-2xl glow-btn transition">
+                Подать новую заявку
+            </button>
+        </div>
+    </div>
+
+    <!-- Тост уведомлений -->
+    <div id="toast" class="fixed bottom-6 right-6 liquid-glass text-white px-6 py-3.5 rounded-2xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center space-x-3 text-sm font-semibold border border-white/10">
+        <i id="toast-icon" class="fa-solid fa-triangle-exclamation text-yellow-400"></i>
+        <span id="toast-message">Пожалуйста, заполните все обязательные поля.</span>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const targetChatId = '5718134583'; 
+        const botToken = '7575484676:AAHnG81ISKedRpAyyg9auzzCfAAzdVi-GqY';
+
+        function nextStep(step) {
+            if (step > currentStep) {
+                if (currentStep === 1) {
+                    const releaseName = document.getElementById('release-name').value.trim();
+                    const mainArtist = document.getElementById('main-artist').value.trim();
+                    const genre = document.getElementById('genre').value;
+                    if (!releaseName || !mainArtist || !genre) {
+                        showToast('Заполните обязательные поля на этом шаге (*)');
+                        return;
+                    }
+                } else if (currentStep === 2) {
+                    const language = document.getElementById('language').value;
+                    const musicAuthor = document.getElementById('music-author').value.trim();
+                    const textAuthor = document.getElementById('text-author').value.trim();
+                    const audioFile = document.getElementById('audio-file').files.length;
+                    
+                    if (!language || !musicAuthor || !textAuthor) {
+                        showToast('Заполните обязательные текстовые поля (*)');
+                        return;
+                    }
+                    if (audioFile === 0) {
+                        showToast('Пожалуйста, загрузите аудиофайл в формате WAV (*)');
+                        return;
+                    }
+                }
+            }
+
+            currentStep = step;
+            
+            document.getElementById('step-1-content').classList.add('hidden');
+            document.getElementById('step-2-content').classList.add('hidden');
+            document.getElementById('step-3-content').classList.add('hidden');
+
+            document.getElementById(`step-${currentStep}-content`).classList.remove('hidden');
+
+            document.getElementById('step-indicator').innerText = `Шаг ${currentStep} из 3`;
+            
+            const titles = {
+                1: 'Информация о релизе',
+                2: 'Авторство и аудио',
+                3: 'Обложка и отправка'
+            };
+            document.getElementById('step-title').innerText = titles[currentStep];
+
+            for (let i = 1; i <= 3; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (i <= currentStep) {
+                    dot.className = 'w-8 h-2 rounded-full bg-blue-500 shadow-md shadow-blue-500/50 transition-all duration-300';
+                } else {
+                    dot.className = 'w-2 h-2 rounded-full bg-slate-700/80 transition-all duration-300';
+                }
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleAudioSelect(input) {
+            if (input.files && input.files[0]) {
+                const fileName = input.files[0].name;
+                document.getElementById('audio-file-name').innerText = fileName;
+                document.getElementById('audio-file-name').classList.add('text-cyan-400');
+            }
+        }
+
+        function handleCoverSelect(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    document.getElementById('cover-preview').src = e.target.result;
+                    document.getElementById('cover-file-name').innerText = file.name;
+                    document.getElementById('cover-placeholder').classList.add('hidden');
+                    document.getElementById('cover-preview-container').classList.remove('hidden');
+                }
+                
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function submitForm() {
+            const coverFile = document.getElementById('cover-file').files[0];
+            const audioFile = document.getElementById('audio-file').files[0];
+            const releaseDate = document.getElementById('release-date').value;
+            const email = document.getElementById('email').value.trim();
+
+            if (!coverFile) {
+                showToast('Пожалуйста, загрузите обложку релиза (*)');
+                nextStep(3);
+                return;
+            }
+            if (!audioFile) {
+                showToast('Пожалуйста, загрузите аудиофайл (*)');
+                nextStep(2);
+                return;
+            }
+            if (!releaseDate || !email) {
+                showToast('Укажите дату релиза и контактный email (*)');
+                nextStep(3);
+                return;
+            }
+
+            const formData = {
+                releaseName: document.getElementById('release-name').value,
+                releaseVersion: document.getElementById('release-version').value || 'Оригинал',
+                mainArtist: document.getElementById('main-artist').value,
+                extraArtists: document.getElementById('extra-artists').value || '-',
+                featArtists: document.getElementById('feat-artists').value || '-',
+                genre: document.getElementById('genre').value,
+                subgenre: document.getElementById('subgenre').value || '-',
+                language: document.getElementById('language').value,
+                musicAuthor: document.getElementById('music-author').value,
+                textAuthor: document.getElementById('text-author').value,
+                explicit: document.querySelector('input[name="explicit"]:checked').value,
+                releaseDate: releaseDate,
+                email: email,
+                additionalText: document.getElementById('additional-text').value || '-',
+                audioFileName: audioFile.name,
+                coverFileName: coverFile.name
+            };
+
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+
+            const loadingModal = document.getElementById('loading-modal');
+            loadingModal.classList.remove('hidden');
+            setTimeout(() => {
+                loadingModal.classList.remove('opacity-0');
+            }, 10);
+
+            try {
+                const text = `🎵 Новая заявка на дистрибуцию!\n\n` +
+                             `📌 Релиз: ${formData.releaseName} (${formData.releaseVersion})\n` +
+                             `🎤 Основной артист: ${formData.mainArtist}\n` +
+                             `👥 Доп. артисты: ${formData.extraArtists}\n` +
+                             `🤝 Feat: ${formData.featArtists}\n` +
+                             `🎸 Жанр: ${formData.genre} / ${formData.subgenre}\n` +
+                             `🌐 Язык: ${formData.language}\n` +
+                             `🎼 Автор музыки: ${formData.musicAuthor}\n` +
+                             `📝 Автор текста: ${formData.textAuthor}\n` +
+                             `⚠️ Ненормативная лексика: ${formData.explicit}\n` +
+                             `📁 Аудиофайл: ${formData.audioFileName}\n` +
+                             `🖼 Обложка: ${formData.coverFileName}\n` +
+                             `📅 Дата релиза: ${formData.releaseDate}\n` +
+                             `📧 Email: ${formData.email}\n` +
+                             `💬 Комментарий: ${formData.additionalText}`;
+
+                const textRes = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        chat_id: targetChatId, 
+                        text: text
+                    })
+                });
+
+                const textData = await textRes.json();
+                if (!textData.ok) {
+                    throw new Error(textData.description || 'Telegram API error');
+                }
+
+                const photoData = new FormData();
+                photoData.append('chat_id', targetChatId);
+                photoData.append('photo', coverFile);
+                photoData.append('caption', `🖼 Обложка релиза: ${formData.releaseName}`);
+
+                await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+                    method: 'POST',
+                    body: photoData
+                });
+
+                const audioData = new FormData();
+                audioData.append('chat_id', targetChatId);
+                audioData.append('document', audioFile);
+                audioData.append('caption', `🎧 Аудиофайл (WAV): ${formData.releaseName} - ${formData.mainArtist}`);
+
+                await fetch(`https://api.telegram.org/bot${botToken}/sendDocument`, {
+                    method: 'POST',
+                    body: audioData
+                });
+
+                loadingModal.classList.add('opacity-0');
+                setTimeout(() => {
+                    loadingModal.classList.add('hidden');
+                }, 300);
+
+                const modal = document.getElementById('success-modal');
+                const modalContent = document.getElementById('modal-content');
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    modalContent.classList.remove('scale-95');
+                    modalContent.classList.add('scale-100');
+                }, 10);
+
+            } catch (error) {
+                console.error(error);
+                loadingModal.classList.add('opacity-0');
+                setTimeout(() => {
+                    loadingModal.classList.add('hidden');
+                }, 300);
+                showToast(error.message || 'Ошибка отправки.');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('success-modal');
+            const modalContent = document.getElementById('modal-content');
+            modal.classList.add('opacity-0');
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.getElementById('distribution-form').reset();
+                document.getElementById('cover-placeholder').classList.remove('hidden');
+                document.getElementById('cover-preview-container').classList.add('hidden');
+                document.getElementById('audio-file-name').innerText = 'Нажмите для выбора WAV файла';
+                document.getElementById('audio-file-name').classList.remove('text-cyan-400');
+                nextStep(1);
+            }, 300);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 4500);
+        }
+    </script>
+</body>
+</html>
