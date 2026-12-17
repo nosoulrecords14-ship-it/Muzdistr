@@ -1,0 +1,2700 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#040b18" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Праздничная открытка</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <script type="text/javascript" src="https://vk.ru/js/api/openapi.js?168" charset="windows-1251"></script>
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #141214;
+      color: #ffffff;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    button,
+    label,
+    #wavDropBtn,
+    #coverDropBtn,
+    #explicitYesBtn,
+    #explicitNoBtn {
+      font-size: 16px;
+      touch-action: manipulation;
+    }
+
+    input,
+    textarea,
+    select,
+    option {
+      font-size: 16px !important;
+      line-height: 1.4;
+      touch-action: manipulation;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    .font-display {
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    #cinema-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #141214;
+      z-index: 1;
+    }
+
+    #music-bot-btn {
+      position: fixed;
+      top: max(18px, calc(env(safe-area-inset-top) + 12px));
+      right: max(16px, calc(env(safe-area-inset-right) + 12px));
+      z-index: 25;
+      min-width: 104px;
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(24, 22, 26, 0.72);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      transform: translate3d(var(--music-x, 0px), var(--music-y, 0px), 0);
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    #music-bot-btn.is-playing {
+      background: rgba(236, 72, 153, 0.34);
+      border-color: rgba(249, 168, 212, 0.75);
+    }
+
+    #story-hero-header {
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+      margin-bottom: 14px;
+      pointer-events: none;
+    }
+
+    #story-hero-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: clamp(2.1rem, 9.2vw, 3.35rem);
+      font-weight: 900;
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      text-shadow:
+        0 0 26px rgba(255, 255, 255, 0.55),
+        0 6px 24px rgba(0, 0, 0, 0.85);
+      margin: 0 0 8px;
+    }
+
+    #greeting-card {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(56px, calc(env(safe-area-inset-top) + 42px)) 16px max(96px, calc(env(safe-area-inset-bottom) + 84px));
+      opacity: 1;
+      pointer-events: none;
+    }
+
+    .ios-glass-sheet {
+      position: relative;
+      width: min(84vw, 376px);
+      max-width: 100%;
+      max-height: calc(100dvh - 180px);
+      overflow-y: auto;
+      pointer-events: auto;
+      padding: clamp(11px, 2.8vw, 17px) clamp(12px, 3.2vw, 17px);
+      border-radius: clamp(22px, 5vw, 28px);
+      text-align: center;
+      background: linear-gradient(
+        155deg,
+        rgba(255, 255, 255, 0.05) 0%,
+        rgba(186, 230, 253, 0.025) 48%,
+        rgba(15, 23, 42, 0.09) 100%
+      );
+      backdrop-filter: blur(5px) saturate(135%);
+      -webkit-backdrop-filter: blur(5px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow:
+        0 18px 40px -20px rgba(0, 0, 0, 0.48),
+        inset 0 1px 1px rgba(255, 255, 255, 0.34),
+        inset 0 -1px 1px rgba(15, 23, 42, 0.22);
+      transform: rotate(-7deg);
+      will-change: transform;
+    }
+
+    @media (max-width: 390px), (max-height: 620px) {
+      .ios-glass-sheet {
+        transform: rotate(-3.5deg);
+      }
+      #story-hero-header {
+        margin-bottom: 8px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .ios-glass-sheet {
+        width: min(390px, 80vw);
+      }
+    }
+
+    .glass-corner-accent {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+      opacity: 0.6;
+      border-color: rgba(224, 242, 254, 0.8);
+    }
+
+    .glass-corner-accent.is-tl { top: 10px; left: 10px; border-top: 1.5px solid; border-left: 1.5px solid; border-top-left-radius: 8px; }
+    .glass-corner-accent.is-tr { top: 10px; right: 10px; border-top: 1.5px solid; border-right: 1.5px solid; border-top-right-radius: 8px; }
+    .glass-corner-accent.is-bl { bottom: 10px; left: 10px; border-bottom: 1.5px solid; border-left: 1.5px solid; border-bottom-left-radius: 8px; }
+    .glass-corner-accent.is-br { bottom: 10px; right: 10px; border-bottom: 1.5px solid; border-right: 1.5px solid; border-bottom-right-radius: 8px; }
+
+    .card-garland-bar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .garland-bulb {
+      width: 7px;
+      height: 9px;
+      border-radius: 40% 40% 50% 50%;
+      background: #facc15;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.8);
+      animation: bulbTwinkle 2.4s ease-in-out infinite;
+    }
+
+    .garland-bulb:nth-child(2n) { animation-delay: 0.5s; }
+    .garland-bulb:nth-child(3n) { animation-delay: 1s; }
+
+    @keyframes bulbTwinkle {
+      0%, 100% { opacity: 0.6; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+
+    .card-top-pill {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .waiting-status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #f8fafc;
+      margin-bottom: 10px;
+    }
+
+    #waiting-holiday-title, #greeting-headline {
+      font-size: clamp(1.05rem, 3.6vw, 1.52rem);
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+    }
+
+    .countdown-tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+      margin-bottom: 8px;
+    }
+
+    .countdown-tile-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 3px;
+      border-radius: 14px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(15, 23, 42, 0.26));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.42);
+    }
+
+    .countdown-tile-value {
+      font-family: 'Montserrat', sans-serif;
+      font-size: clamp(0.9rem, 3.3vw, 1.1rem);
+      font-weight: 900;
+      line-height: 1.1;
+      color: #ffffff;
+    }
+
+    .countdown-tile-label {
+      margin-top: 4px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 7.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(241, 245, 249, 0.9);
+    }
+
+    .countdown-bottom-date-bar {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .share-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 20px;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(15, 23, 42, 0.3));
+      border: 1.2px solid rgba(255, 255, 255, 0.38);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5);
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    #watch-holiday-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 20px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.42), rgba(56, 189, 248, 0.36));
+      border: 1.2px solid rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .ios-glass-bar {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+      backdrop-filter: blur(26px) saturate(165%);
+      -webkit-backdrop-filter: blur(26px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.3),
+        0 14px 40px rgba(0, 0, 0, 0.52);
+    }
+
+    .liquid-glass {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+      backdrop-filter: blur(26px) saturate(165%);
+      -webkit-backdrop-filter: blur(26px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.28),
+        0 14px 40px rgba(0, 0, 0, 0.48);
+    }
+
+    .liquid-pill {
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .liquid-pill:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .liquid-pill:active {
+      transform: scale(0.97);
+    }
+
+    .beatlab-overlay,
+    .release-wizard-overlay,
+    .tracks-overlay {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 25%, rgba(168, 85, 247, 0.22), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.14), transparent 50%),
+        #05070d;
+      transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .beatlab-overlay.is-hidden,
+    .release-wizard-overlay.is-hidden,
+    .tracks-overlay.is-hidden {
+      opacity: 0;
+      transform: translateY(24px) scale(0.985);
+      pointer-events: none;
+    }
+
+    .beatlab-overlay.is-open,
+    .release-wizard-overlay.is-open,
+    .tracks-overlay.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .ios-field {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .ios-field:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
+    .ios-primary-btn {
+      background: linear-gradient(180deg, #1b8cff 0%, #0070f3 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        0 10px 28px rgba(0, 118, 255, 0.38);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    .ios-primary-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .ios-primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    @keyframes spinDots {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .dots-spinner {
+      animation: spinDots 1.1s linear infinite;
+    }
+
+    #holiday-video-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(14, 12, 16, 0.92);
+      backdrop-filter: blur(20px);
+    }
+
+    #holiday-video-overlay.is-open {
+      display: flex;
+    }
+
+    #toast-message {
+      position: fixed;
+      bottom: max(96px, calc(env(safe-area-inset-bottom) + 84px));
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 60;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fef08a;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #toast-message.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="cinema-canvas" aria-hidden="true"></canvas>
+  <audio id="bot-audio-player" preload="auto" playsinline webkit-playsinline loop></audio>
+
+  <button id="music-bot-btn" type="button" aria-label="Музыка">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18V5l12-2v13"></path>
+      <circle cx="6" cy="18" r="3"></circle>
+      <circle cx="18" cy="16" r="3"></circle>
+    </svg>
+    <span id="music-bot-label">Музыка</span>
+  </button>
+
+  <div id="greeting-card">
+    <div id="story-hero-header">
+      <h1 id="story-hero-title">Главный<br>праздник<br>года</h1>
+    </div>
+
+    <div id="ios-glass-card" class="ios-glass-sheet flex flex-col items-center">
+      <span class="glass-corner-accent is-tl" aria-hidden="true"></span>
+      <span class="glass-corner-accent is-tr" aria-hidden="true"></span>
+      <span class="glass-corner-accent is-bl" aria-hidden="true"></span>
+      <span class="glass-corner-accent is-br" aria-hidden="true"></span>
+
+      <div class="card-garland-bar" aria-hidden="true">
+        <span class="garland-bulb"></span>
+        <span class="garland-bulb"></span>
+        <span class="garland-bulb"></span>
+        <span class="garland-bulb"></span>
+        <span class="garland-bulb"></span>
+        <span class="garland-bulb"></span>
+        <span class="garland-bulb"></span>
+        <span class="garland-bulb"></span>
+      </div>
+
+      <div id="holiday-ribbon-banner" class="card-top-pill">КАНУН НОВОГО ГОДА</div>
+
+      <div id="waiting-countdown-view" class="w-full flex flex-col items-center">
+        <div class="waiting-status-pill">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15 15"></polyline>
+          </svg>
+          <span>ОЖИДАНИЕ ПРАЗДНИКА</span>
+        </div>
+
+        <h2 id="waiting-holiday-title" class="font-display font-black uppercase text-white mb-2">
+          КАНУН НОВОГО ГОДА
+        </h2>
+
+        <p id="waiting-holiday-subtext" class="font-medium mb-3 text-center" style="max-width: 34ch; font-size: clamp(0.82rem, 2.4vw, 0.94rem); line-height: 1.45; color: rgba(241, 245, 249, 0.92);">
+          Свет в окнах уже зажёгся, снег кружит за стеклом, а до «Кануна Нового года» рукой подать — загадывайте желание!
+        </p>
+
+        <div class="countdown-tiles-grid" aria-live="polite">
+          <div class="countdown-tile-box">
+            <span id="cd-days" class="countdown-tile-value">00</span>
+            <span id="cd-days-label" class="countdown-tile-label">ДНЕЙ</span>
+          </div>
+          <div class="countdown-tile-box">
+            <span id="cd-hours" class="countdown-tile-value">00</span>
+            <span class="countdown-tile-label">ЧАСОВ</span>
+          </div>
+          <div class="countdown-tile-box">
+            <span id="cd-minutes" class="countdown-tile-value">00</span>
+            <span class="countdown-tile-label">МИНУТ</span>
+          </div>
+          <div class="countdown-tile-box">
+            <span id="cd-seconds" class="countdown-tile-value">00</span>
+            <span class="countdown-tile-label">СЕКУНД</span>
+          </div>
+        </div>
+
+        <div id="waiting-date-bar" class="countdown-bottom-date-bar mb-3">
+          31 ДЕКАБРЯ • КАНУН НОВОГО ГОДА
+        </div>
+
+        <button id="share-holiday-btn-waiting" type="button" class="share-pill-btn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span>Поделиться</span>
+        </button>
+      </div>
+
+      <div id="celebration-greeting-view" class="hidden w-full flex flex-col items-center">
+        <h2 id="greeting-headline" class="font-display font-black uppercase text-white mb-2">
+          С НОВЫМ ГОДОМ!
+        </h2>
+        <p id="greeting-body" class="font-medium mb-3.5 text-center" style="max-width: 36ch; font-size: clamp(0.84rem, 2.4vw, 0.96rem); line-height: 1.48; color: rgba(248, 250, 252, 0.95);">
+          Пусть этот праздник наполнит дом светом, уютом и добрыми новостями, а каждое загаданное желание сбудется!
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2 mb-3">
+          <button id="watch-holiday-btn" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            <span>Смотреть</span>
+          </button>
+          <button id="share-holiday-btn" type="button" class="share-pill-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            <span>Поделиться</span>
+          </button>
+        </div>
+        <div id="greeting-signature" class="countdown-bottom-date-bar">1 января • Новый год</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Нижняя панель навигации -->
+  <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-3.5rem)] max-w-[330px] flex flex-col items-center">
+    <div class="w-full ios-glass-bar rounded-[28px] h-[64px] px-5 flex items-center justify-center gap-6">
+      <button
+        id="openBeatLabBtn"
+        type="button"
+        aria-label="Открыть чат с ИИ"
+        class="w-12 h-12 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:bg-white/10 active:scale-95 transition"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+          />
+        </svg>
+      </button>
+
+      <button
+        id="openReleaseWizardBtn"
+        type="button"
+        aria-label="Загрузить релиз"
+        class="w-12 h-12 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:bg-white/10 active:scale-95 transition"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0-12l-4 4m4-4l4 4" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+        </svg>
+      </button>
+
+      <button
+        id="openTracksBtn"
+        type="button"
+        aria-label="Открыть музыку"
+        class="w-12 h-12 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:bg-white/10 active:scale-95 transition"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-2v13" />
+          <circle cx="6" cy="19" r="3" />
+          <circle cx="18" cy="17" r="3" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Полноэкранный раздел «Музыка» с виджетом плейлиста VK -->
+  <div
+    id="tracksOverlay"
+    class="tracks-overlay is-hidden fixed inset-0 z-40 flex flex-col overflow-hidden p-0"
+    aria-hidden="true"
+  >
+    <div class="w-full h-full flex-1 flex flex-col min-h-0 relative pt-16">
+      <button
+        id="closeTracksBtn"
+        type="button"
+        aria-label="Закрыть музыку"
+        class="liquid-pill w-9 h-9 rounded-full flex items-center justify-center text-white/85 hover:text-white fixed top-4 right-4 z-50"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div id="vk_playlist_-168931978_6" class="w-full flex-1 overflow-auto"></div>
+    </div>
+  </div>
+
+  <!-- Форма отправки нового релиза в 3 шага -->
+  <div
+    id="releaseWizardOverlay"
+    class="release-wizard-overlay is-hidden fixed inset-0 z-40 flex flex-col overflow-y-auto px-5 py-6 sm:px-8"
+    aria-hidden="true"
+  >
+    <div class="w-full max-w-xl mx-auto flex-1 flex flex-col justify-between gap-6">
+      <div class="flex items-start justify-between gap-4 pt-1">
+        <div>
+          <div id="wizardStepLabel" class="text-[11px] font-semibold tracking-[0.12em] text-sky-400 uppercase">
+            ШАГ 1 ИЗ 3
+          </div>
+          <h2 id="wizardStepTitle" class="text-2xl font-bold text-white mt-1">
+            Информация о релизе
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-3 pt-1">
+          <div id="wizardStepDots" class="flex items-center gap-1.5">
+            <span data-dot="1" class="h-1.5 w-5 rounded-full bg-sky-400 transition-all"></span>
+            <span data-dot="2" class="h-1.5 w-2 rounded-full bg-white/25 transition-all"></span>
+            <span data-dot="3" class="h-1.5 w-2 rounded-full bg-white/25 transition-all"></span>
+          </div>
+
+          <button
+            id="closeReleaseWizardBtn"
+            type="button"
+            aria-label="Закрыть форму релиза"
+            class="liquid-pill w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:text-white"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="wizardError" class="hidden rounded-2xl px-4 py-2.5 text-xs text-rose-300 bg-rose-500/15 border border-rose-400/30"></div>
+
+      <!-- Шаг 1 -->
+      <div id="stepPanel1" class="flex-1 flex flex-col justify-between gap-6">
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-col gap-1.5">
+            <label for="releaseTitle" class="text-xs font-medium text-white/85">
+              Наименование релиза <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="releaseTitle"
+              type="text"
+              placeholder="Введите название"
+              class="ios-field w-full rounded-2xl px-4 py-3.5 text-sm text-white placeholder-white/40"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="releaseVersion" class="text-xs font-medium text-white/85">
+              Версия релиза
+            </label>
+            <input
+              id="releaseVersion"
+              type="text"
+              placeholder="Remix, Speed Up, prod.by..."
+              class="ios-field w-full rounded-2xl px-4 py-3.5 text-sm text-white placeholder-white/40"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="releaseArtist" class="text-xs font-medium text-white/85">
+              Основной артист <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="releaseArtist"
+              type="text"
+              placeholder="Имя исполнителя"
+              class="ios-field w-full rounded-2xl px-4 py-3.5 text-sm text-white placeholder-white/40"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="releaseExtraArtists" class="text-xs font-medium text-white/85">
+              Дополнительные артисты
+            </label>
+            <input
+              id="releaseExtraArtists"
+              type="text"
+              placeholder="Через запятую"
+              class="ios-field w-full rounded-2xl px-4 py-3.5 text-sm text-white placeholder-white/40"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="releaseFeat" class="text-xs font-medium text-white/85">
+              При участии (feat.)
+            </label>
+            <input
+              id="releaseFeat"
+              type="text"
+              placeholder="Artist feat. Artist"
+              class="ios-field w-full rounded-2xl px-4 py-3.5 text-sm text-white placeholder-white/40"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="releaseGenre" class="text-xs font-medium text-white/85">
+              Жанр <span class="text-rose-400">*</span>
+            </label>
+            <div class="relative">
+              <select
+                id="releaseGenre"
+                class="ios-field w-full appearance-none rounded-2xl px-4 py-3.5 pr-10 text-sm text-white bg-transparent"
+              >
+                <option value="" class="bg-[#0b0f19] text-white/60">Выберите жанр</option>
+                <option value="Хип-хоп / Рэп" class="bg-[#0b0f19] text-white">Хип-хоп / Рэп</option>
+                <option value="Поп" class="bg-[#0b0f19] text-white">Поп</option>
+                <option value="Электроника" class="bg-[#0b0f19] text-white">Электроника</option>
+                <option value="R&B / Соул" class="bg-[#0b0f19] text-white">R&amp;B / Соул</option>
+                <option value="Рок / Альтернатива" class="bg-[#0b0f19] text-white">Рок / Альтернатива</option>
+                <option value="Фонк / Трэп" class="bg-[#0b0f19] text-white">Фонк / Трэп</option>
+              </select>
+              <svg class="w-4 h-4 text-white/50 pointer-events-none absolute right-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <button
+          id="step1NextBtn"
+          type="button"
+          class="ios-primary-btn w-full py-3.5 rounded-2xl text-sm font-semibold text-white flex items-center justify-center gap-2 mt-2"
+        >
+          <span>Далее</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <!-- Шаг 2 -->
+      <div id="stepPanel2" class="hidden flex-1 flex flex-col justify-between gap-6">
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-col gap-1.5">
+            <label for="releaseLanguage" class="text-xs font-medium text-white/85">
+              Язык произведения <span class="text-rose-400">*</span>
+            </label>
+            <div class="relative">
+              <select
+                id="releaseLanguage"
+                class="ios-field w-full appearance-none rounded-2xl px-4 py-3.5 pr-10 text-sm text-white bg-transparent"
+              >
+                <option value="" class="bg-[#0b0f19] text-white/60">Выберите язык</option>
+                <option value="Русский" class="bg-[#0b0f19] text-white">Русский</option>
+                <option value="Английский" class="bg-[#0b0f19] text-white">Английский</option>
+                <option value="Инструментал (без слов)" class="bg-[#0b0f19] text-white">Инструментал (без слов)</option>
+                <option value="Другой" class="bg-[#0b0f19] text-white">Другой</option>
+              </select>
+              <svg class="w-4 h-4 text-white/50 pointer-events-none absolute right-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="musicAuthor" class="text-xs font-medium text-white/85">
+              Автор музыки (ФИО) <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="musicAuthor"
+              type="text"
+              placeholder="Иванов И. И."
+              class="ios-field w-full rounded-2xl px-4 py-3.5 text-sm text-white placeholder-white/40"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="lyricsAuthor" class="text-xs font-medium text-white/85">
+              Автор текста (ФИО) <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="lyricsAuthor"
+              type="text"
+              placeholder="Иванов И. И."
+              class="ios-field w-full rounded-2xl px-4 py-3.5 text-sm text-white placeholder-white/40"
+            />
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span class="text-xs font-medium text-white/85">
+              Ненормативная лексика <span class="text-rose-400">*</span>
+            </span>
+            <div class="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                data-explicit="yes"
+                id="explicitYesBtn"
+                class="ios-field rounded-2xl py-3 px-4 flex items-center justify-center gap-2.5 text-sm font-medium text-white"
+              >
+                <span id="explicitYesDot" class="w-4 h-4 rounded-full border border-white/60 flex items-center justify-center"></span>
+                <span>Есть</span>
+              </button>
+
+              <button
+                type="button"
+                data-explicit="no"
+                id="explicitNoBtn"
+                class="ios-field rounded-2xl py-3 px-4 flex items-center justify-center gap-2.5 text-sm font-medium text-white border-sky-400/60 bg-sky-500/10"
+              >
+                <span id="explicitNoDot" class="w-4 h-4 rounded-full border border-sky-400 flex items-center justify-center">
+                  <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                </span>
+                <span>Нету</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="wavFileInput" class="text-xs font-medium text-white/85">
+              Аудиофайл (WAV) <span class="text-rose-400">*</span>
+            </label>
+            <input id="wavFileInput" type="file" accept=".wav,audio/wav" class="hidden" />
+            <button
+              id="wavDropBtn"
+              type="button"
+              class="ios-field w-full rounded-2xl py-5 px-4 border-dashed border-white/25 hover:border-sky-400/60 flex items-center justify-center gap-3 text-sm text-white/85"
+            >
+              <span class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </span>
+              <span id="wavFileName" class="truncate">Выберите WAV файл</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mt-2">
+          <button
+            id="step2BackBtn"
+            type="button"
+            class="ios-field py-3.5 rounded-2xl text-sm font-semibold text-white/90 hover:text-white"
+          >
+            Назад
+          </button>
+          <button
+            id="step2NextBtn"
+            type="button"
+            class="ios-primary-btn py-3.5 rounded-2xl text-sm font-semibold text-white"
+          >
+            Далее
+          </button>
+        </div>
+      </div>
+
+      <!-- Шаг 3 -->
+      <div id="stepPanel3" class="hidden flex-1 flex flex-col justify-between gap-6">
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-col gap-1.5">
+            <label for="coverFileInput" class="text-xs font-medium text-white/85">
+              Обложка (3000×3000 px) <span class="text-rose-400">*</span>
+            </label>
+            <input id="coverFileInput" type="file" accept="image/*" class="hidden" />
+            <button
+              id="coverDropBtn"
+              type="button"
+              class="ios-field w-full rounded-2xl py-7 px-4 border-dashed border-sky-400/45 hover:border-sky-400 flex flex-col items-center justify-center gap-2.5 text-sm text-white/85"
+            >
+              <span class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-sky-300">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </span>
+              <span id="coverFileName" class="text-xs sm:text-sm text-white/85">Загрузить обложку</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="releaseDate" class="text-xs font-medium text-white/85">
+              Дата релиза <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="releaseDate"
+              type="date"
+              class="ios-field w-full rounded-2xl px-4 py-3.5 text-sm text-white placeholder-white/40"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="releaseEmail" class="text-xs font-medium text-white/85">
+              Email <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="releaseEmail"
+              type="email"
+              placeholder="your@email.com"
+              class="ios-field w-full rounded-2xl px-4 py-3.5 text-sm text-white placeholder-white/40"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="releaseComment" class="text-xs font-medium text-white/85">
+              Комментарий
+            </label>
+            <textarea
+              id="releaseComment"
+              rows="3"
+              placeholder="Комментарий..."
+              class="ios-field w-full rounded-2xl px-4 py-3 text-sm text-white placeholder-white/40 resize-none"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mt-2">
+          <button
+            id="step3BackBtn"
+            type="button"
+            class="ios-field py-3.5 rounded-2xl text-sm font-semibold text-white/90 hover:text-white"
+          >
+            Назад
+          </button>
+          <button
+            id="submitReleaseBtn"
+            type="button"
+            class="ios-primary-btn py-3.5 rounded-2xl text-sm font-semibold text-white"
+          >
+            Отправить
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="submittingModal"
+      class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center px-6"
+    >
+      <div class="liquid-glass rounded-3xl px-8 py-7 flex flex-col items-center gap-4 min-w-[230px]">
+        <svg class="w-8 h-8 text-sky-400 dots-spinner" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="3" r="2" opacity="1" />
+          <circle cx="18.36" cy="5.64" r="2" opacity="0.85" />
+          <circle cx="21" cy="12" r="2" opacity="0.7" />
+          <circle cx="18.36" cy="18.36" r="2" opacity="0.55" />
+          <circle cx="12" cy="21" r="2" opacity="0.4" />
+          <circle cx="5.64" cy="18.36" r="2" opacity="0.3" />
+          <circle cx="3" cy="12" r="2" opacity="0.2" />
+          <circle cx="5.64" cy="5.64" r="2" opacity="0.12" />
+        </svg>
+        <span class="text-sm font-medium text-white">Отправка заявки...</span>
+      </div>
+    </div>
+
+    <div
+      id="submittedModal"
+      class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center px-6"
+    >
+      <div class="liquid-glass rounded-[28px] p-7 max-w-sm w-full flex flex-col items-center text-center gap-4">
+        <div class="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-600/35">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold text-white">Заявка отправлена!</h3>
+        <p class="text-xs sm:text-sm text-white/70 leading-relaxed">
+          Ваш трек направлен на модерацию, вам напишут на электронную почту
+        </p>
+        <button
+          id="doneSubmittedBtn"
+          type="button"
+          class="ios-primary-btn w-full py-3 rounded-2xl text-sm font-semibold text-white mt-1"
+        >
+          Готово
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Чат с локальным ИИ -->
+  <div
+    id="beatLabOverlay"
+    class="beatlab-overlay is-hidden fixed inset-0 z-40 flex flex-col justify-between px-3 py-4 sm:px-6 overflow-hidden"
+    aria-hidden="true"
+  >
+    <main class="w-full max-w-3xl mx-auto flex-1 flex flex-col justify-between gap-3 min-h-0">
+      <div class="flex items-center justify-between px-1">
+        <span class="text-xs font-medium text-white/60">Чат с ИИ</span>
+        <div class="flex items-center gap-2">
+          <button
+            id="clearChatBtn"
+            type="button"
+            aria-label="Очистить чат"
+            class="liquid-pill px-3 h-8 rounded-full flex items-center justify-center text-xs text-white/80 hover:text-white"
+          >
+            Очистить
+          </button>
+          <button
+            id="closeBeatLabBtn"
+            type="button"
+            aria-label="Закрыть чат"
+            class="liquid-pill w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:text-white"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <section id="chatFeed" class="flex-1 flex flex-col gap-3 overflow-y-auto px-1 py-1 min-h-0"></section>
+
+      <form id="composerForm" class="liquid-glass rounded-[28px] p-3 flex items-end gap-2">
+        <textarea
+          id="promptInput"
+          rows="2"
+          placeholder="Напишите сообщение ИИ..."
+          class="flex-1 bg-transparent text-base text-white placeholder-white/45 resize-none focus:outline-none px-2 py-1"
+        ></textarea>
+
+        <button
+          id="sendBtn"
+          type="submit"
+          aria-label="Отправить сообщение"
+          class="liquid-pill w-10 h-10 rounded-full flex items-center justify-center text-white bg-white/15 hover:bg-white/25 shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </button>
+      </form>
+    </main>
+  </div>
+
+  <div id="holiday-video-overlay" role="dialog" aria-modal="true" aria-label="Праздничное видео">
+    <div class="relative w-full max-w-2xl flex flex-col items-center">
+      <button id="close-video-btn" type="button" class="self-end mb-3 px-4 py-2 rounded-full bg-white/15 border border-white/25 text-xs font-display font-bold uppercase tracking-wider text-white cursor-pointer">
+        Закрыть
+      </button>
+      <video id="holiday-video-player" class="w-full max-h-[68dvh] rounded-3xl bg-black/70 border border-white/15" controls playsinline></video>
+    </div>
+  </div>
+
+  <div id="toast-message" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const BOT_TOKEN = '9208065700:AAGBxtI52LxUfFHLOT_So-FD53zvdx9x1g8';
+      const BOT_CHAT_ID = '-1003923124771';
+
+      // Блокируем приближение жестами щипка и двойным тапом
+      document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener('gesturechange', function (e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener('gestureend', function (e) { e.preventDefault(); }, { passive: false });
+
+      let lastTouchEnd = 0;
+      document.addEventListener(
+        'touchend',
+        function (e) {
+          const now = Date.now();
+          if (now - lastTouchEnd <= 450) {
+            e.preventDefault();
+          }
+          lastTouchEnd = now;
+        },
+        { passive: false }
+      );
+
+      document.addEventListener(
+        'touchmove',
+        function (e) {
+          if (e.touches && e.touches.length > 1) {
+            e.preventDefault();
+          }
+        },
+        { passive: false }
+      );
+
+      const canvas = document.getElementById('cinema-canvas');
+      const ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+      const botAudioPlayer = document.getElementById('bot-audio-player');
+      const glassSheet = document.getElementById('ios-glass-card');
+      const musicBotBtn = document.getElementById('music-bot-btn');
+      const musicBotLabel = document.getElementById('music-bot-label');
+      const holidayRibbonBanner = document.getElementById('holiday-ribbon-banner');
+      const waitingCountdownView = document.getElementById('waiting-countdown-view');
+      const celebrationGreetingView = document.getElementById('celebration-greeting-view');
+      const waitingHolidayTitle = document.getElementById('waiting-holiday-title');
+      const waitingHolidaySubtext = document.getElementById('waiting-holiday-subtext');
+      const waitingDateBar = document.getElementById('waiting-date-bar');
+      const cdDaysEl = document.getElementById('cd-days');
+      const cdDaysLabelEl = document.getElementById('cd-days-label');
+      const cdHoursEl = document.getElementById('cd-hours');
+      const cdMinutesEl = document.getElementById('cd-minutes');
+      const cdSecondsEl = document.getElementById('cd-seconds');
+      const headlineEl = document.getElementById('greeting-headline');
+      const bodyEl = document.getElementById('greeting-body');
+      const signatureEl = document.getElementById('greeting-signature');
+      const shareHolidayBtn = document.getElementById('share-holiday-btn');
+      const shareHolidayBtnWaiting = document.getElementById('share-holiday-btn-waiting');
+      const watchHolidayBtn = document.getElementById('watch-holiday-btn');
+      const holidayVideoOverlay = document.getElementById('holiday-video-overlay');
+      const holidayVideoPlayer = document.getElementById('holiday-video-player');
+      const closeVideoBtn = document.getElementById('close-video-btn');
+      const toastMessageEl = document.getElementById('toast-message');
+
+      const openBeatLabBtn = document.getElementById('openBeatLabBtn');
+      const closeBeatLabBtn = document.getElementById('closeBeatLabBtn');
+      const clearChatBtn = document.getElementById('clearChatBtn');
+      const beatLabOverlay = document.getElementById('beatLabOverlay');
+
+      const openReleaseWizardBtn = document.getElementById('openReleaseWizardBtn');
+      const closeReleaseWizardBtn = document.getElementById('closeReleaseWizardBtn');
+      const releaseWizardOverlay = document.getElementById('releaseWizardOverlay');
+
+      const openTracksBtn = document.getElementById('openTracksBtn');
+      const closeTracksBtn = document.getElementById('closeTracksBtn');
+      const tracksOverlay = document.getElementById('tracksOverlay');
+
+      const startTime = performance.now();
+      let toastTimer = null;
+      let isAudioPlaying = false;
+      let hasUnlockedAudio = false;
+      let synthCtx = null;
+      let synthTimer = null;
+      let synthStep = 0;
+
+      const tgApp = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      const params = new URLSearchParams(window.location.search);
+      const rawStartParam = tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param ? String(tgApp.initDataUnsafe.start_param) : '';
+      const botServerUrl = (params.get('api') || params.get('server') || params.get('bot') || (rawStartParam.startsWith('http') && !/\.(mp3|ogg|wav|m4a|aac)(\?|$)/i.test(rawStartParam) ? rawStartParam : '')).replace(/\/+$/, '');
+      const customAudioUrl = params.get('music') || params.get('audio') || params.get('track') || (rawStartParam.startsWith('http') && /\.(mp3|ogg|wav|m4a|aac)(\?|$)/i.test(rawStartParam) ? rawStartParam : '');
+      let broadcastStartMs = null;
+      let broadcastTrackDuration = 0;
+
+      if (tgApp) {
+        try {
+          tgApp.ready();
+          tgApp.expand();
+          if (typeof tgApp.setHeaderColor === 'function') tgApp.setHeaderColor('#0d0b10');
+          if (typeof tgApp.setBackgroundColor === 'function') tgApp.setBackgroundColor('#0d0b10');
+        } catch (_) {}
+      }
+
+      if (botAudioPlayer && customAudioUrl) {
+        botAudioPlayer.src = customAudioUrl;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function mountVkPlaylist() {
+        try {
+          if (window.VK && window.VK.Widgets && typeof window.VK.Widgets.Playlist === 'function') {
+            const container = document.getElementById('vk_playlist_-168931978_6');
+            if (container && !container.dataset.vkMounted) {
+              container.dataset.vkMounted = '1';
+              VK.Widgets.Playlist('vk_playlist_-168931978_6', -168931978, 6, 'cf30637c1102523922', {
+                width: Math.max(280, window.innerWidth || document.documentElement.clientWidth || 360),
+              });
+            }
+          }
+        } catch (_) {}
+      }
+
+      function setTracksOpen(open) {
+        if (!tracksOverlay) return;
+        tracksOverlay.classList.toggle('is-open', open);
+        tracksOverlay.classList.toggle('is-hidden', !open);
+        tracksOverlay.setAttribute('aria-hidden', open ? 'false' : 'true');
+        if (open) mountVkPlaylist();
+      }
+
+      const wizardStepLabel = document.getElementById('wizardStepLabel');
+      const wizardStepTitle = document.getElementById('wizardStepTitle');
+      const wizardError = document.getElementById('wizardError');
+
+      const stepPanel1 = document.getElementById('stepPanel1');
+      const stepPanel2 = document.getElementById('stepPanel2');
+      const stepPanel3 = document.getElementById('stepPanel3');
+
+      const step1NextBtn = document.getElementById('step1NextBtn');
+      const step2BackBtn = document.getElementById('step2BackBtn');
+      const step2NextBtn = document.getElementById('step2NextBtn');
+      const step3BackBtn = document.getElementById('step3BackBtn');
+      const submitReleaseBtn = document.getElementById('submitReleaseBtn');
+
+      const submittingModal = document.getElementById('submittingModal');
+      const submittedModal = document.getElementById('submittedModal');
+      const doneSubmittedBtn = document.getElementById('doneSubmittedBtn');
+
+      const explicitYesBtn = document.getElementById('explicitYesBtn');
+      const explicitNoBtn = document.getElementById('explicitNoBtn');
+      const explicitYesDot = document.getElementById('explicitYesDot');
+      const explicitNoDot = document.getElementById('explicitNoDot');
+
+      const wavFileInput = document.getElementById('wavFileInput');
+      const wavDropBtn = document.getElementById('wavDropBtn');
+      const wavFileName = document.getElementById('wavFileName');
+
+      const coverFileInput = document.getElementById('coverFileInput');
+      const coverDropBtn = document.getElementById('coverDropBtn');
+      const coverFileName = document.getElementById('coverFileName');
+
+      let currentStep = 1;
+      let explicitLyrics = false;
+
+      const stepTitles = {
+        1: 'Информация о релизе',
+        2: 'Авторство и аудио',
+        3: 'Обложка и отправка',
+      };
+
+      function showWizardError(msg) {
+        if (!wizardError) return;
+        if (!msg) {
+          wizardError.textContent = '';
+          wizardError.classList.add('hidden');
+          return;
+        }
+        wizardError.textContent = msg;
+        wizardError.classList.remove('hidden');
+      }
+
+      function updateWizardStep(step) {
+        currentStep = step;
+        showWizardError('');
+
+        if (wizardStepLabel) wizardStepLabel.textContent = `ШАГ ${step} ИЗ 3`;
+        if (wizardStepTitle) wizardStepTitle.textContent = stepTitles[step] || '';
+
+        stepPanel1?.classList.toggle('hidden', step !== 1);
+        stepPanel2?.classList.toggle('hidden', step !== 2);
+        stepPanel3?.classList.toggle('hidden', step !== 3);
+
+        document.querySelectorAll('#wizardStepDots [data-dot]').forEach(function (dot) {
+          const d = Number(dot.getAttribute('data-dot'));
+          const active = d <= step;
+          dot.classList.toggle('w-5', active);
+          dot.classList.toggle('w-2', !active);
+          dot.classList.toggle('bg-sky-400', active);
+          dot.classList.toggle('bg-white/25', !active);
+        });
+      }
+
+      function setExplicitState(isYes) {
+        explicitLyrics = isYes;
+        if (isYes) {
+          explicitYesBtn?.classList.add('border-sky-400/60', 'bg-sky-500/10');
+          explicitNoBtn?.classList.remove('border-sky-400/60', 'bg-sky-500/10');
+          if (explicitYesDot) {
+            explicitYesDot.className = 'w-4 h-4 rounded-full border border-sky-400 flex items-center justify-center';
+            explicitYesDot.innerHTML = '<span class="w-2 h-2 rounded-full bg-sky-400"></span>';
+          }
+          if (explicitNoDot) {
+            explicitNoDot.className = 'w-4 h-4 rounded-full border border-white/60 flex items-center justify-center';
+            explicitNoDot.innerHTML = '';
+          }
+        } else {
+          explicitNoBtn?.classList.add('border-sky-400/60', 'bg-sky-500/10');
+          explicitYesBtn?.classList.remove('border-sky-400/60', 'bg-sky-500/10');
+          if (explicitNoDot) {
+            explicitNoDot.className = 'w-4 h-4 rounded-full border border-sky-400 flex items-center justify-center';
+            explicitNoDot.innerHTML = '<span class="w-2 h-2 rounded-full bg-sky-400"></span>';
+          }
+          if (explicitYesDot) {
+            explicitYesDot.className = 'w-4 h-4 rounded-full border border-white/60 flex items-center justify-center';
+            explicitYesDot.innerHTML = '';
+          }
+        }
+      }
+
+      function setReleaseWizardOpen(open) {
+        if (!releaseWizardOverlay) return;
+        releaseWizardOverlay.classList.toggle('is-open', open);
+        releaseWizardOverlay.classList.toggle('is-hidden', !open);
+        releaseWizardOverlay.setAttribute('aria-hidden', open ? 'false' : 'true');
+        if (open) {
+          submittingModal?.classList.add('hidden');
+          submittedModal?.classList.add('hidden');
+          updateWizardStep(1);
+        }
+      }
+
+      function setBeatLabOpen(open) {
+        if (!beatLabOverlay) return;
+        beatLabOverlay.classList.toggle('is-open', open);
+        beatLabOverlay.classList.toggle('is-hidden', !open);
+        beatLabOverlay.setAttribute('aria-hidden', open ? 'false' : 'true');
+        if (open) {
+          setTimeout(function () {
+            document.getElementById('promptInput')?.focus();
+          }, 180);
+        }
+      }
+
+      async function sendReleasePayloadToTelegramBot(releasePayload, wavFile, coverFile) {
+        const textLines = [
+          'Новая заявка на релиз',
+          `Название: ${releasePayload.title}`,
+          `Версия: ${releasePayload.version || '—'}`,
+          `Основной артист: ${releasePayload.artist}`,
+          `Доп. артисты: ${releasePayload.extraArtists || '—'}`,
+          `Feat.: ${releasePayload.feat || '—'}`,
+          `Жанр: ${releasePayload.genre}`,
+          `Язык: ${releasePayload.language}`,
+          `Автор музыки: ${releasePayload.musicAuthor}`,
+          `Автор текста: ${releasePayload.lyricsAuthor}`,
+          `Мат: ${releasePayload.explicit ? 'Есть' : 'Нету'}`,
+          `WAV: ${releasePayload.wavFileName || 'не выбран'}`,
+          `Обложка: ${releasePayload.coverFileName || 'не выбрана'}`,
+          `Дата релиза: ${releasePayload.releaseDate}`,
+          `Email: ${releasePayload.email}`,
+          `Комментарий: ${releasePayload.comment || '—'}`,
+        ].join('\n');
+
+        try {
+          await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: BOT_CHAT_ID,
+              text: textLines,
+            }),
+          });
+
+          if (coverFile) {
+            const photoForm = new FormData();
+            photoForm.append('chat_id', BOT_CHAT_ID);
+            photoForm.append('photo', coverFile);
+            photoForm.append('caption', `Обложка: ${releasePayload.title} — ${releasePayload.artist}`);
+            await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+              method: 'POST',
+              body: photoForm,
+            });
+          }
+
+          if (wavFile) {
+            const audioForm = new FormData();
+            audioForm.append('chat_id', BOT_CHAT_ID);
+            audioForm.append('document', wavFile);
+            audioForm.append('caption', `Трек: ${releasePayload.title} — ${releasePayload.artist}`);
+            await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendDocument`, {
+              method: 'POST',
+              body: audioForm,
+            });
+          }
+        } catch (_) {}
+      }
+
+      openBeatLabBtn?.addEventListener('click', function () { setBeatLabOpen(true); });
+      closeBeatLabBtn?.addEventListener('click', function () { setBeatLabOpen(false); });
+
+      openReleaseWizardBtn?.addEventListener('click', function () { setReleaseWizardOpen(true); });
+      closeReleaseWizardBtn?.addEventListener('click', function () { setReleaseWizardOpen(false); });
+
+      openTracksBtn?.addEventListener('click', function () { setTracksOpen(true); });
+      closeTracksBtn?.addEventListener('click', function () { setTracksOpen(false); });
+
+      explicitYesBtn?.addEventListener('click', function () { setExplicitState(true); });
+      explicitNoBtn?.addEventListener('click', function () { setExplicitState(false); });
+
+      wavDropBtn?.addEventListener('click', function () { wavFileInput?.click(); });
+      wavFileInput?.addEventListener('change', function () {
+        const f = wavFileInput.files?.[0];
+        if (wavFileName) wavFileName.textContent = f ? f.name : 'Выберите WAV файл';
+      });
+
+      coverDropBtn?.addEventListener('click', function () { coverFileInput?.click(); });
+      coverFileInput?.addEventListener('change', function () {
+        const f = coverFileInput.files?.[0];
+        if (coverFileName) coverFileName.textContent = f ? f.name : 'Загрузить обложку';
+      });
+
+      step1NextBtn?.addEventListener('click', function () {
+        const title = document.getElementById('releaseTitle')?.value.trim();
+        const artist = document.getElementById('releaseArtist')?.value.trim();
+        const genre = document.getElementById('releaseGenre')?.value;
+        if (!title || !artist || !genre) {
+          showWizardError('Заполните обязательные поля: наименование релиза, основной артист и жанр.');
+          return;
+        }
+        updateWizardStep(2);
+      });
+
+      step2BackBtn?.addEventListener('click', function () { updateWizardStep(1); });
+      step2NextBtn?.addEventListener('click', function () {
+        const lang = document.getElementById('releaseLanguage')?.value;
+        const musicAuthor = document.getElementById('musicAuthor')?.value.trim();
+        const lyricsAuthor = document.getElementById('lyricsAuthor')?.value.trim();
+        if (!lang || !musicAuthor || !lyricsAuthor) {
+          showWizardError('Заполните язык произведения, автора музыки и автора текста.');
+          return;
+        }
+        updateWizardStep(3);
+      });
+
+      step3BackBtn?.addEventListener('click', function () { updateWizardStep(2); });
+
+      submitReleaseBtn?.addEventListener('click', async function () {
+        const dateVal = document.getElementById('releaseDate')?.value;
+        const emailVal = document.getElementById('releaseEmail')?.value.trim();
+        if (!dateVal || !emailVal) {
+          showWizardError('Укажите дату релиза и электронную почту.');
+          return;
+        }
+        const releasePayload = {
+          title: document.getElementById('releaseTitle')?.value.trim() || 'Новый релиз',
+          version: document.getElementById('releaseVersion')?.value.trim() || '',
+          artist: document.getElementById('releaseArtist')?.value.trim() || 'Артист',
+          extraArtists: document.getElementById('releaseExtraArtists')?.value.trim() || '',
+          feat: document.getElementById('releaseFeat')?.value.trim() || '',
+          genre: document.getElementById('releaseGenre')?.value || 'Релиз',
+          language: document.getElementById('releaseLanguage')?.value || '',
+          musicAuthor: document.getElementById('musicAuthor')?.value.trim() || '',
+          lyricsAuthor: document.getElementById('lyricsAuthor')?.value.trim() || '',
+          explicit: explicitLyrics,
+          wavFileName: wavFileInput?.files?.[0]?.name || '',
+          coverFileName: coverFileInput?.files?.[0]?.name || '',
+          releaseDate: dateVal,
+          email: emailVal,
+          comment: document.getElementById('releaseComment')?.value.trim() || '',
+        };
+        const wavFile = wavFileInput?.files?.[0] || null;
+        const coverFile = coverFileInput?.files?.[0] || null;
+
+        showWizardError('');
+        submittingModal?.classList.remove('hidden');
+
+        await sendReleasePayloadToTelegramBot(releasePayload, wavFile, coverFile);
+
+        setTimeout(function () {
+          submittingModal?.classList.add('hidden');
+          submittedModal?.classList.remove('hidden');
+        }, 800);
+      });
+
+      doneSubmittedBtn?.addEventListener('click', function () {
+        submittedModal?.classList.add('hidden');
+        setReleaseWizardOpen(false);
+      });
+
+      const melody = [659.25, 659.25, 659.25, 659.25, 659.25, 659.25, 659.25, 783.99, 523.25, 587.33, 659.25, 698.46, 698.46, 698.46, 698.46, 698.46, 659.25, 659.25, 659.25, 783.99, 783.99, 698.46, 587.33, 523.25];
+
+      const stars = [];
+      for (let i = 0; i < 120; i++) {
+        stars.push({
+          x: Math.random(),
+          y: Math.random() * 0.72,
+          r: 0.5 + Math.random() * 1.5,
+          speed: 1 + Math.random() * 2.2,
+          phase: Math.random() * Math.PI * 2,
+        });
+      }
+
+      const flakes = [];
+      for (let j = 0; j < 130; j++) {
+        const layer = j < 45 ? 0 : j < 95 ? 1 : 2;
+        flakes.push({
+          x: Math.random(),
+          y: Math.random(),
+          r: layer === 0 ? 0.7 + Math.random() * 1.1 : layer === 1 ? 1.3 + Math.random() * 1.4 : 2.1 + Math.random() * 2.1,
+          vy: layer === 0 ? 0.032 + Math.random() * 0.034 : layer === 1 ? 0.062 + Math.random() * 0.048 : 0.098 + Math.random() * 0.062,
+          drift: (Math.random() - 0.5) * 0.028,
+          swayFreq: 0.8 + Math.random() * 1.5,
+          stretchX: 0.85 + Math.random() * 0.35,
+          stretchY: 0.85 + Math.random() * 0.35,
+          phase: Math.random() * Math.PI * 2,
+          alpha: layer === 0 ? 0.22 + Math.random() * 0.28 : layer === 1 ? 0.38 + Math.random() * 0.34 : 0.58 + Math.random() * 0.36,
+          layer: layer,
+        });
+      }
+
+      let targetTiltX = 0;
+      let currentTiltX = 0;
+      let manualBgX = 0;
+      let manualBgY = 0;
+      let currentBgX = 0;
+      let currentBgY = 0;
+      let manualCardX = 0;
+      let manualCardY = 0;
+      let currentCardX = 0;
+      let currentCardY = 0;
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let dragBaseBgX = 0;
+      let dragBaseBgY = 0;
+      let dragBaseCardX = 0;
+      let dragBaseCardY = 0;
+
+      function showToast(text) {
+        if (!toastMessageEl) return;
+        toastMessageEl.textContent = text;
+        toastMessageEl.classList.add('is-visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastMessageEl.classList.remove('is-visible');
+        }, 2400);
+      }
+
+      function shareCard() {
+        const url = 'https://chillzonee.vercel.app/';
+        const text = 'Праздничная открытка под северным сиянием';
+        if (navigator.share) {
+          navigator.share({ title: 'Праздничная открытка', text: text, url: url }).catch(function () {});
+          return;
+        }
+        let copied = false;
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (_) {}
+        showToast(copied ? 'Ссылка скопирована' : url);
+      }
+
+      function updateCountdown() {
+        const now = new Date();
+        const year = now.getUTCFullYear();
+        const holidays = [
+          { month: 1, day: 1, name: 'Новый год', title: 'С НОВЫМ ГОДОМ!', dateText: '1 ЯНВАРЯ • НОВЫЙ ГОД' },
+          { month: 1, day: 7, name: 'Рождество', title: 'С РОЖДЕСТВОМ!', dateText: '7 ЯНВАРЯ • РОЖДЕСТВО' },
+          { month: 2, day: 14, name: 'День влюблённых', title: 'С ДНЁМ ВЛЮБЛЁННЫХ!', dateText: '14 ФЕВРАЛЯ • ДЕНЬ ВЛЮБЛЁННЫХ' },
+          { month: 2, day: 23, name: '23 февраля', title: 'С 23 ФЕВРАЛЯ!', dateText: '23 ФЕВРАЛЯ • ДЕНЬ ЗАЩИТНИКА ОТЕЧЕСТВА' },
+          { month: 3, day: 8, name: '8 марта', title: 'С 8 МАРТА!', dateText: '8 МАРТА • МЕЖДУНАРОДНЫЙ ЖЕНСКИЙ ДЕНЬ' },
+          { month: 12, day: 31, name: 'Канун Нового года', title: 'С НАСТУПАЮЩИМ НОВЫМ ГОДОМ!', dateText: '31 ДЕКАБРЯ • КАНУН НОВОГО ГОДА' },
+        ];
+
+        let target = null;
+        let picked = holidays[holidays.length - 1];
+        let isToday = false;
+
+        for (let i = 0; i < holidays.length; i++) {
+          const h = holidays[i];
+          const startMs = Date.UTC(year, h.month - 1, h.day);
+          const endMs = startMs + 86400000;
+          if (now.getTime() >= startMs && now.getTime() < endMs) {
+            picked = h;
+            target = endMs;
+            isToday = true;
+            break;
+          }
+          if (startMs > now.getTime()) {
+            picked = h;
+            target = startMs;
+            break;
+          }
+        }
+
+        if (!target) {
+          picked = holidays[0];
+          target = Date.UTC(year + 1, picked.month - 1, picked.day);
+        }
+
+        const diffSec = Math.max(0, Math.floor((target - now.getTime()) / 1000));
+        const d = Math.floor(diffSec / 86400);
+        const hVal = Math.floor((diffSec % 86400) / 3600);
+        const mVal = Math.floor((diffSec % 3600) / 60);
+        const sVal = diffSec % 60;
+        const pad = function (n) { return n < 10 ? '0' + n : String(n); };
+
+        if (cdDaysEl) cdDaysEl.textContent = d >= 100 ? String(d) : pad(d);
+        if (cdDaysLabelEl) {
+          if (d % 10 === 1 && d % 100 !== 11) cdDaysLabelEl.textContent = 'ДЕНЬ';
+          else if ([2, 3, 4].indexOf(d % 10) !== -1 && [12, 13, 14].indexOf(d % 100) === -1) cdDaysLabelEl.textContent = 'ДНЯ';
+          else cdDaysLabelEl.textContent = 'ДНЕЙ';
+        }
+        if (cdHoursEl) cdHoursEl.textContent = pad(hVal);
+        if (cdMinutesEl) cdMinutesEl.textContent = pad(mVal);
+        if (cdSecondsEl) cdSecondsEl.textContent = pad(sVal);
+
+        const upperName = picked.name.toUpperCase();
+        if (holidayRibbonBanner) holidayRibbonBanner.textContent = upperName;
+        if (waitingHolidayTitle) waitingHolidayTitle.textContent = upperName;
+        if (waitingHolidaySubtext) {
+          waitingHolidaySubtext.textContent = 'Свет в окнах уже зажёгся, снег кружит за стеклом, а до праздника «' + picked.name + '» совсем чуть-чуть!';
+        }
+        if (waitingDateBar) waitingDateBar.textContent = picked.dateText;
+        if (headlineEl) headlineEl.textContent = picked.title;
+        if (signatureEl) signatureEl.textContent = picked.dateText;
+
+        if (waitingCountdownView && celebrationGreetingView) {
+          if (isToday) {
+            waitingCountdownView.classList.add('hidden');
+            celebrationGreetingView.classList.remove('hidden');
+          } else {
+            waitingCountdownView.classList.remove('hidden');
+            celebrationGreetingView.classList.add('hidden');
+          }
+        }
+      }
+
+      function ensureAudioContext() {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return null;
+        if (!synthCtx) synthCtx = new AudioCtor();
+        if (synthCtx.state === 'suspended') {
+          synthCtx.resume().catch(function () {});
+        }
+        return synthCtx;
+      }
+
+      function unlockAudioOnGesture() {
+        if (hasUnlockedAudio) return;
+        hasUnlockedAudio = true;
+        const ctxInstance = ensureAudioContext();
+        if (ctxInstance) {
+          try {
+            const buf = ctxInstance.createBuffer(1, 1, 22050);
+            const src = ctxInstance.createBufferSource();
+            src.buffer = buf;
+            src.connect(ctxInstance.destination);
+            src.start(0);
+          } catch (_) {}
+        }
+      }
+
+      function startSynthLoop() {
+        if (synthTimer) {
+          clearInterval(synthTimer);
+          synthTimer = null;
+        }
+        const ctxInstance = ensureAudioContext();
+        const tick = function () {
+          if (!isAudioPlaying) return;
+          const activeCtx = ensureAudioContext() || ctxInstance;
+          if (!activeCtx) return;
+          const stepIndex = broadcastStartMs
+            ? Math.floor(((Date.now() - broadcastStartMs) % (melody.length * 310)) / 310)
+            : synthStep;
+          const freq = melody[((stepIndex % melody.length) + melody.length) % melody.length];
+          synthStep += 1;
+          const now = activeCtx.currentTime;
+          const osc = activeCtx.createOscillator();
+          const gain = activeCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.07, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+          osc.connect(gain);
+          gain.connect(activeCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        };
+        tick();
+        synthTimer = setInterval(tick, 310);
+      }
+
+      function syncAudioPosition() {
+        if (!botAudioPlayer || !botAudioPlayer.src) return;
+        if (typeof broadcastStartMs === 'number' && !Number.isNaN(broadcastStartMs)) {
+          const elapsedSec = Math.max(0, (Date.now() - broadcastStartMs) / 1000);
+          const duration = Number.isFinite(botAudioPlayer.duration) && botAudioPlayer.duration > 0
+            ? botAudioPlayer.duration
+            : broadcastTrackDuration;
+          const targetTime = duration > 0 ? elapsedSec % duration : elapsedSec;
+          if (Math.abs((botAudioPlayer.currentTime || 0) - targetTime) > 0.6) {
+            try {
+              botAudioPlayer.currentTime = targetTime;
+            } catch (_) {}
+          }
+        }
+      }
+
+      function fetchBotTrack(callback) {
+        if (!botServerUrl) {
+          if (callback) callback();
+          return;
+        }
+        const endpoint = botServerUrl + '/api/track';
+        fetch(endpoint, { cache: 'no-store' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('Track response not ok');
+            return res.json();
+          })
+          .then(function (data) {
+            if (data && data.url && botAudioPlayer) {
+              const resolvedUrl = data.url.startsWith('http') ? data.url : botServerUrl + '/' + data.url.replace(/^\/+/, '');
+              if (botAudioPlayer.src !== resolvedUrl) {
+                botAudioPlayer.src = resolvedUrl;
+              }
+            }
+            if (data && typeof data.startedAt === 'number') {
+              broadcastStartMs = data.startedAt;
+            } else if (data && typeof data.serverTime === 'number' && typeof data.elapsedSec === 'number') {
+              broadcastStartMs = Date.now() - data.elapsedSec * 1000;
+            }
+            if (data && typeof data.duration === 'number') {
+              broadcastTrackDuration = data.duration;
+            }
+            syncAudioPosition();
+          })
+          .catch(function () {})
+          .finally(function () {
+            if (callback) callback();
+          });
+      }
+
+      function stopMusic() {
+        isAudioPlaying = false;
+        if (synthTimer) {
+          clearInterval(synthTimer);
+          synthTimer = null;
+        }
+        if (botAudioPlayer) {
+          try {
+            botAudioPlayer.pause();
+          } catch (_) {}
+        }
+        if (musicBotBtn) musicBotBtn.classList.remove('is-playing');
+        if (musicBotLabel) musicBotLabel.textContent = 'Музыка';
+      }
+
+      function toggleMusic() {
+        unlockAudioOnGesture();
+        if (isAudioPlaying) {
+          stopMusic();
+          return;
+        }
+
+        isAudioPlaying = true;
+        if (musicBotBtn) musicBotBtn.classList.add('is-playing');
+        if (musicBotLabel) musicBotLabel.textContent = 'Играет';
+
+        const startPlayback = function () {
+          if (!isAudioPlaying) return;
+          if (botAudioPlayer && botAudioPlayer.src) {
+            syncAudioPosition();
+            botAudioPlayer.play().catch(function () {
+              startSynthLoop();
+            });
+          } else {
+            startSynthLoop();
+          }
+        };
+
+        if (botServerUrl) {
+          fetchBotTrack(startPlayback);
+        } else {
+          startPlayback();
+        }
+      }
+
+      function renderScene(elapsed) {
+        if (!ctx || !canvas) return;
+        const w = Math.max(1, window.innerWidth || 375);
+        const h = Math.max(1, window.innerHeight || 667);
+
+        const baseWall = ctx.createLinearGradient(0, 0, 0, h);
+        baseWall.addColorStop(0, '#0a0c14');
+        baseWall.addColorStop(0.55, '#16141b');
+        baseWall.addColorStop(1, '#09080c');
+        ctx.fillStyle = baseWall;
+        ctx.fillRect(0, 0, w, h);
+
+        const auroraShift = Math.sin(elapsed * 0.35) * 38 + currentBgX * 0.1;
+        const auroraGrad = ctx.createLinearGradient(w * 0.15 + auroraShift, 0, w * 0.85 - auroraShift, h * 0.36);
+        auroraGrad.addColorStop(0, 'rgba(16, 185, 129, 0.08)');
+        auroraGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.09)');
+        auroraGrad.addColorStop(1, 'rgba(168, 85, 247, 0.05)');
+        ctx.fillStyle = auroraGrad;
+        ctx.fillRect(0, 0, w, h * 0.38);
+
+        for (let s = 0; s < stars.length; s++) {
+          const st = stars[s];
+          const sx = (((st.x * w + currentBgX * 0.05) % w) + w) % w;
+          const sy = (((st.y * h + currentBgY * 0.05) % (h * 0.42)) + (h * 0.42)) % (h * 0.42);
+          const twinkle = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(elapsed * st.speed + st.phase));
+          ctx.fillStyle = 'rgba(241, 245, 249, ' + (twinkle * 0.55).toFixed(2) + ')';
+          ctx.beginPath();
+          ctx.arc(sx, sy, st.r * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const cols = Math.max(3, Math.ceil(w / 155) + 1);
+        const rows = Math.max(3, Math.ceil(h / 235) + 1);
+        const cellW = w / cols;
+        const cellH = h / rows;
+
+        for (let r = -1; r <= rows; r++) {
+          const pxBaseY = r * cellH + currentBgY * 0.15;
+
+          ctx.fillStyle = 'rgba(8, 7, 10, 0.72)';
+          ctx.fillRect(0, pxBaseY + 2, w, 5);
+          ctx.fillStyle = 'rgba(36, 31, 40, 0.96)';
+          ctx.fillRect(0, pxBaseY - 4, w, 7);
+          ctx.fillStyle = 'rgba(241, 245, 249, 0.34)';
+          ctx.fillRect(0, pxBaseY - 6, w, 3);
+
+          for (let c = -1; c <= cols; c++) {
+            const px = c * cellW + currentBgX * 0.15;
+            const py = pxBaseY;
+            const seed = Math.abs(Math.sin((r + 4) * 91.7 + (c + 6) * 47.3));
+            const seed2 = Math.abs(Math.cos((r + 2) * 37.1 + (c + 9) * 73.9));
+            const seed3 = Math.abs(Math.sin((r + 7) * 53.3 - (c + 3) * 29.1));
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.026)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(px + 4, py + 4, cellW - 8, cellH - 8);
+            for (let brickRow = 1; brickRow < 5; brickRow++) {
+              const by = py + (cellH / 5) * brickRow;
+              ctx.beginPath();
+              ctx.moveTo(px + 6, by);
+              ctx.lineTo(px + cellW - 6, by);
+              ctx.stroke();
+            }
+
+            const winW = Math.min(86, cellW * 0.46);
+            const winH = Math.min(124, cellH * 0.52);
+            const winX = px + (cellW - winW) * 0.5;
+            const winY = py + (cellH - winH) * 0.44;
+
+            ctx.fillStyle = 'rgba(6, 5, 8, 0.78)';
+            ctx.fillRect(winX - 6, winY - 6, winW + 12, winH + 12);
+
+            let glowRgb = '255, 194, 115';
+            let roomTop = 'rgba(255, 218, 158, 0.46)';
+            let roomBot = 'rgba(132, 78, 28, 0.3)';
+            if (seed > 0.72) {
+              glowRgb = '244, 114, 182';
+              roomTop = 'rgba(251, 182, 218, 0.4)';
+              roomBot = 'rgba(118, 32, 78, 0.28)';
+            } else if (seed < 0.26) {
+              glowRgb = '125, 211, 252';
+              roomTop = 'rgba(186, 230, 253, 0.36)';
+              roomBot = 'rgba(24, 66, 102, 0.26)';
+            }
+
+            const pulse = 0.9 + 0.1 * Math.sin(elapsed * 1.5 + r * 1.7 + c * 2.3);
+
+            const outerGlow = ctx.createRadialGradient(
+              winX + winW * 0.5,
+              winY + winH * 0.5,
+              6,
+              winX + winW * 0.5,
+              winY + winH * 0.5,
+              winW * 1.75
+            );
+            outerGlow.addColorStop(0, 'rgba(' + glowRgb + ', ' + (0.34 * pulse).toFixed(2) + ')');
+            outerGlow.addColorStop(0.55, 'rgba(' + glowRgb + ', ' + (0.11 * pulse).toFixed(2) + ')');
+            outerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = outerGlow;
+            ctx.fillRect(winX - winW * 0.95, winY - winH * 0.65, winW * 2.9, winH * 2.3);
+
+            const winGrad = ctx.createLinearGradient(winX, winY, winX, winY + winH);
+            winGrad.addColorStop(0, roomTop);
+            winGrad.addColorStop(0.65, roomBot);
+            winGrad.addColorStop(1, 'rgba(14, 12, 16, 0.84)');
+            ctx.fillStyle = winGrad;
+            ctx.fillRect(winX, winY, winW, winH);
+
+            const frostGrad = ctx.createLinearGradient(winX, winY + winH * 0.72, winX, winY + winH);
+            frostGrad.addColorStop(0, 'rgba(224, 242, 254, 0)');
+            frostGrad.addColorStop(1, 'rgba(224, 242, 254, 0.18)');
+            ctx.fillStyle = frostGrad;
+            ctx.fillRect(winX, winY + winH * 0.72, winW, winH * 0.28);
+
+            const curtainW = Math.max(7, winW * 0.16);
+            ctx.fillStyle = 'rgba(16, 13, 18, 0.64)';
+            ctx.fillRect(winX + 2, winY + 2, curtainW, winH - 4);
+            ctx.fillRect(winX + winW - curtainW - 2, winY + 2, curtainW, winH - 4);
+
+            if (seed2 > 0.55) {
+              ctx.fillStyle = 'rgba(16, 14, 19, 0.56)';
+              ctx.beginPath();
+              ctx.moveTo(winX + winW * 0.5, winY + winH * 0.34);
+              ctx.lineTo(winX + winW * 0.74, winY + winH * 0.86);
+              ctx.lineTo(winX + winW * 0.26, winY + winH * 0.86);
+              ctx.closePath();
+              ctx.fill();
+            } else if (seed3 > 0.5) {
+              ctx.fillStyle = 'rgba(254, 240, 138, 0.34)';
+              ctx.beginPath();
+              ctx.arc(winX + winW * 0.32, winY + winH * 0.64, 7, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = 'rgba(14, 20, 16, 0.72)';
+              ctx.fillRect(winX + winW * 0.63, winY + winH - 12, 8, 8);
+              ctx.beginPath();
+              ctx.arc(winX + winW * 0.67, winY + winH - 15, 6, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            const bulbCount = 5;
+            for (let b = 0; b < bulbCount; b++) {
+              const bx = winX + 8 + ((winW - 16) / (bulbCount - 1)) * b;
+              const by = winY + 7 + Math.sin(b * 1.2) * 2.2;
+              const twinkle = 0.55 + 0.45 * Math.sin(elapsed * 3.1 + b + r + c);
+              ctx.fillStyle = 'rgba(254, 240, 138, ' + twinkle.toFixed(2) + ')';
+              ctx.beginPath();
+              ctx.arc(bx, by, 1.8, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.09)';
+            ctx.beginPath();
+            ctx.moveTo(winX + 4, winY + winH * 0.28);
+            ctx.lineTo(winX + winW * 0.45, winY + 4);
+            ctx.lineTo(winX + winW * 0.62, winY + 4);
+            ctx.lineTo(winX + 4, winY + winH * 0.46);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(14, 12, 16, 0.96)';
+            ctx.lineWidth = 3.2;
+            ctx.strokeRect(winX, winY, winW, winH);
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(winX + winW * 0.5, winY);
+            ctx.lineTo(winX + winW * 0.5, winY + winH);
+            ctx.moveTo(winX, winY + winH * 0.55);
+            ctx.lineTo(winX + winW, winY + winH * 0.55);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(28, 24, 31, 0.98)';
+            ctx.fillRect(winX - 5, winY + winH - 2, winW + 10, 5.5);
+            ctx.fillStyle = 'rgba(248, 250, 252, 0.52)';
+            ctx.fillRect(winX - 5, winY + winH - 4, winW + 10, 3);
+
+            const balcX = winX - 9;
+            const balcY = winY + winH - 4;
+            const balcW = winW + 18;
+            const balcH = 28;
+
+            ctx.fillStyle = 'rgba(5, 4, 7, 0.42)';
+            ctx.fillRect(balcX + 2, balcY + balcH, balcW, 8);
+
+            ctx.fillStyle = 'rgba(12, 10, 14, 0.62)';
+            ctx.fillRect(balcX, balcY, balcW, balcH);
+
+            ctx.strokeStyle = 'rgba(20, 17, 23, 0.92)';
+            ctx.lineWidth = 1.6;
+            ctx.strokeRect(balcX, balcY, balcW, balcH);
+
+            const bars = 7;
+            for (let bar = 1; bar < bars; bar++) {
+              const barX = balcX + (balcW / bars) * bar;
+              ctx.beginPath();
+              ctx.moveTo(barX, balcY);
+              ctx.lineTo(barX, balcY + balcH);
+              ctx.stroke();
+            }
+
+            ctx.fillStyle = 'rgba(248, 250, 252, 0.5)';
+            ctx.fillRect(balcX - 1.5, balcY - 2, balcW + 3, 3.2);
+          }
+        }
+
+        const vignette = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.25, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+        vignette.addColorStop(0, 'rgba(10, 9, 12, 0.1)');
+        vignette.addColorStop(0.75, 'rgba(10, 9, 12, 0.25)');
+        vignette.addColorStop(1, 'rgba(5, 4, 7, 0.48)');
+        ctx.fillStyle = vignette;
+        ctx.fillRect(0, 0, w, h);
+
+        const mistGrad = ctx.createLinearGradient(0, h * 0.35, 0, h);
+        mistGrad.addColorStop(0, 'rgba(186, 230, 253, 0)');
+        mistGrad.addColorStop(1, 'rgba(186, 230, 253, 0.045)');
+        ctx.fillStyle = mistGrad;
+        ctx.fillRect(0, h * 0.35, w, h * 0.65);
+
+        for (let j = 0; j < flakes.length; j++) {
+          const fl = flakes[j];
+          const parallaxFactor = fl.layer === 0 ? 0.07 : fl.layer === 1 ? 0.18 : 0.36;
+          const gust = Math.sin(elapsed * 0.42) * 0.024 + Math.cos(elapsed * 0.19 + fl.phase) * 0.012;
+          const sway = Math.sin(elapsed * fl.swayFreq + fl.phase) * (0.012 + fl.layer * 0.016);
+          const fy = (((fl.y + elapsed * fl.vy) % 1) + 1) % 1 * h + currentBgY * parallaxFactor;
+          const fx = (((fl.x + elapsed * (fl.drift + gust) + sway) % 1) + 1) % 1 * w + currentBgX * parallaxFactor;
+
+          if (fl.layer === 2) {
+            const trailLen = Math.min(14, fl.r * 3.2);
+            const trailGrad = ctx.createLinearGradient(fx, fy - trailLen, fx, fy);
+            trailGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+            trailGrad.addColorStop(1, 'rgba(255, 255, 255, ' + (fl.alpha * 0.22).toFixed(2) + ')');
+            ctx.strokeStyle = trailGrad;
+            ctx.lineWidth = fl.r * 0.9;
+            ctx.beginPath();
+            ctx.moveTo(fx - sway * 14, fy - trailLen);
+            ctx.lineTo(fx, fy);
+            ctx.stroke();
+
+            const snowGlow = ctx.createRadialGradient(fx, fy, 0.2, fx, fy, fl.r * 2.5);
+            snowGlow.addColorStop(0, 'rgba(255, 255, 255, ' + fl.alpha.toFixed(2) + ')');
+            snowGlow.addColorStop(0.5, 'rgba(241, 245, 249, ' + (fl.alpha * 0.34).toFixed(2) + ')');
+            snowGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = snowGlow;
+            ctx.beginPath();
+            ctx.arc(fx, fy, fl.r * 2.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.translate(fx, fy);
+            ctx.rotate(sway * 1.8);
+            ctx.scale(fl.stretchX, fl.stretchY);
+            ctx.fillStyle = 'rgba(255, 255, 255, ' + Math.min(0.98, fl.alpha * 1.05).toFixed(2) + ')';
+            ctx.beginPath();
+            ctx.arc(0, 0, fl.r * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else if (fl.layer === 1) {
+            const midGrad = ctx.createRadialGradient(fx, fy, 0.1, fx, fy, fl.r * 1.4);
+            midGrad.addColorStop(0, 'rgba(255, 255, 255, ' + fl.alpha.toFixed(2) + ')');
+            midGrad.addColorStop(0.68, 'rgba(241, 245, 249, ' + (fl.alpha * 0.48).toFixed(2) + ')');
+            midGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = midGrad;
+            ctx.beginPath();
+            ctx.arc(fx, fy, fl.r * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = 'rgba(255, 255, 255, ' + fl.alpha.toFixed(2) + ')';
+            ctx.beginPath();
+            ctx.arc(fx, fy, fl.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function resizeCanvas() {
+        if (!canvas || !ctx) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, window.innerWidth || 375);
+        const h = Math.max(1, window.innerHeight || 667);
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function loop() {
+        try {
+          const elapsed = (performance.now() - startTime) / 1000;
+          currentBgX += (manualBgX - currentBgX) * 0.08;
+          currentBgY += (manualBgY - currentBgY) * 0.08;
+          currentCardX += (manualCardX - currentCardX) * 0.1;
+          currentCardY += (manualCardY - currentCardY) * 0.1;
+          currentTiltX += (targetTiltX - currentTiltX) * 0.08;
+
+          renderScene(elapsed);
+
+          if (glassSheet) {
+            const floatY = Math.sin(elapsed * 1.3) * 4 + currentCardY * 0.4;
+            const floatX = currentCardX * 0.4;
+            const rot = -7 - currentTiltX * 0.25 + Math.sin(elapsed * 0.9) * 1.6;
+            glassSheet.style.transform = 'translate3d(' + floatX.toFixed(2) + 'px, ' + floatY.toFixed(2) + 'px, 0) rotate(' + rot.toFixed(2) + 'deg)';
+          }
+          if (musicBotBtn) {
+            musicBotBtn.style.setProperty('--music-x', (currentCardX * 0.6).toFixed(2) + 'px');
+            musicBotBtn.style.setProperty('--music-y', (currentCardY * 0.6).toFixed(2) + 'px');
+          }
+        } catch (_) {}
+
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('pointermove', function (e) {
+        const w = Math.max(1, window.innerWidth);
+        const h = Math.max(1, window.innerHeight);
+        targetTiltX = ((e.clientX / w) - 0.5) * 8;
+        if (isDragging) {
+          manualBgX = Math.max(-70, Math.min(70, dragBaseBgX + (e.clientX - dragStartX) * 0.4));
+          manualBgY = Math.max(-50, Math.min(50, dragBaseBgY + (e.clientY - dragStartY) * 0.4));
+          manualCardX = Math.max(-18, Math.min(18, dragBaseCardX + (e.clientX - dragStartX) * 0.16));
+          manualCardY = Math.max(-14, Math.min(14, dragBaseCardY + (e.clientY - dragStartY) * 0.16));
+        } else {
+          manualBgX = ((e.clientX / w) - 0.5) * -24;
+          manualBgY = ((e.clientY / h) - 0.5) * -18;
+        }
+      }, { passive: true });
+
+      window.addEventListener('pointerdown', function (e) {
+        unlockAudioOnGesture();
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragBaseBgX = manualBgX;
+        dragBaseBgY = manualBgY;
+        dragBaseCardX = manualCardX;
+        dragBaseCardY = manualCardY;
+      }, { passive: true });
+
+      window.addEventListener('pointerup', function () { isDragging = false; }, { passive: true });
+
+      if (botAudioPlayer) {
+        botAudioPlayer.addEventListener('loadedmetadata', syncAudioPosition);
+        botAudioPlayer.addEventListener('play', syncAudioPosition);
+        botAudioPlayer.addEventListener('error', function () {
+          if (isAudioPlaying) startSynthLoop();
+        });
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden && isAudioPlaying && botAudioPlayer && botAudioPlayer.src) {
+          try { botAudioPlayer.pause(); } catch (_) {}
+        } else if (!document.hidden && isAudioPlaying) {
+          if (botAudioPlayer && botAudioPlayer.src) {
+            botAudioPlayer.play().catch(function () { startSynthLoop(); });
+          } else {
+            startSynthLoop();
+          }
+        }
+      });
+
+      window.addEventListener('pointerdown', unlockAudioOnGesture, { once: true, passive: true });
+      window.addEventListener('touchstart', unlockAudioOnGesture, { once: true, passive: true });
+
+      if (musicBotBtn) musicBotBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleMusic(); });
+      if (shareHolidayBtn) shareHolidayBtn.addEventListener('click', function (e) { e.stopPropagation(); shareCard(); });
+      if (shareHolidayBtnWaiting) shareHolidayBtnWaiting.addEventListener('click', function (e) { e.stopPropagation(); shareCard(); });
+      if (watchHolidayBtn) {
+        watchHolidayBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (holidayVideoOverlay) holidayVideoOverlay.classList.add('is-open');
+        });
+      }
+      if (closeVideoBtn && holidayVideoOverlay && holidayVideoPlayer) {
+        closeVideoBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          holidayVideoPlayer.pause();
+          holidayVideoOverlay.classList.remove('is-open');
+        });
+      }
+
+      // Собственный многотемный и ненавязчивый ИИ-ассистент в чате с определением смены темы
+      const chatFeed = document.getElementById('chatFeed');
+      const composerForm = document.getElementById('composerForm');
+      const promptInput = document.getElementById('promptInput');
+      const sendBtn = document.getElementById('sendBtn');
+
+      const chatHistory = [];
+      let isBusy = false;
+
+      const aiSessionState = {
+        activeTopic: null,
+        lastSubject: '',
+        turnCount: 0,
+        topicHistory: [],
+      };
+
+      const topicSwitchMarkers = [
+        'кстати',
+        'вообще',
+        'ладно',
+        'окей',
+        'ок,',
+        'смени тему',
+        'давай о другом',
+        'другой вопрос',
+        'а теперь',
+        'перейдем',
+        'перейдём',
+        'к слову',
+        'между прочим',
+        'забей на',
+        'хватит про',
+      ];
+
+      const followUpMarkers = [
+        'а если',
+        'а что насчет',
+        'а что насчёт',
+        'подробнее',
+        'поподробнее',
+        'раскрой',
+        'уточни',
+        'в смысле',
+        'почему так',
+        'и что дальше',
+        'дальше',
+        'продолжи',
+        'пример',
+        'приведи пример',
+        'на практике',
+        'сравним',
+        'а в чем разница',
+        'а в чём разница',
+        'это как',
+      ];
+
+      const aiDomainModules = [
+        {
+          id: 'music_releases',
+          label: 'музыка и релизы',
+          keywords: ['релиз', 'трек', 'бит', 'музык', 'вокал', 'сведен', 'сведён', 'мастеринг', 'текст', 'куплет', 'припев', 'рифм', 'жанр', 'wav', 'обложк', 'плейлист', 'vk', 'звук', 'аранжировк'],
+          build: function (ctxObj) {
+            const lower = ctxObj.lower;
+            const isFollowUp = ctxObj.isFollowUp;
+
+            if (/припев|хук|текст|строк|рифм/.test(lower)) {
+              return isFollowUp
+                ? 'Если докручивать текст и припев дальше, полезно проверить, легко ли фраза ложится на дыхание и остаётся ли в памяти после второго прослушивания. Попробуй прочитать вслух в темпе трека и отметь места, где спотыкается язык.'
+                : 'Для припева обычно хорошо работает короткий ритмический каркас из 2–4 строк с ясным образом и повторяемым акцентом в конце.\nНапиши настроение, тему или темп — можем набросать несколько вариантов.';
+            }
+            if (/сведен|сведён|мастеринг|громкост|lufs|низ|бас|wav/.test(lower)) {
+              return isFollowUp
+                ? 'Следующий шаг в звуке — сравнить микс на разных источниках (телефон, наушники, колонки) на умеренной громкости. Если баланс не разваливается, значит частотные зоны уже не конфликтуют.'
+                : 'При работе со звуком сначала выстраивают баланс и читаемость голоса/ведущей партии, убирают лишний низ на второстепенных дорожках и только потом думают о финальной громкости и экспорте в WAV.\nОпиши, что именно сейчас не устраивает в звучании.';
+            }
+            return isFollowUp
+              ? 'Если двигаться дальше по этой теме, стоит выбрать один главный фокус на этап: либо идея и структура, либо аранжировка/текст, либо подготовка к релизу — так проще не распыляться.'
+              : 'В музыке и релизах важно не пытаться решить всё сразу: сначала — идея и настроение, затем — форма и детали, и уже в конце — шлифовка.\nРасскажи, на каком этапе ты сейчас.';
+          },
+        },
+        {
+          id: 'code_tech',
+          label: 'код и технологии',
+          keywords: ['код', 'html', 'css', 'javascript', 'js', 'python', 'ts', 'sql', 'api', 'баг', 'ошибк', 'функц', 'алгоритм', 'верстк', 'вёрстк', 'git', 'сервер', 'браузер', 'dom'],
+          build: function (ctxObj) {
+            const lower = ctxObj.lower;
+            const isFollowUp = ctxObj.isFollowUp;
+
+            if (/баг|ошибк|не работает|падает|undefined|null|syntax/.test(lower)) {
+              return isFollowUp
+                ? 'Чтобы сузить круг поиска ошибки, проверь то место, где данные впервые меняют форму или приходят извне, и посмотри, какое значение там реально лежит до срабатывания условия.'
+                : 'При поиске ошибки лучше всего локализовать границу: где данные ещё корректные, а где уже ломаются. Опиши, что должно происходить, что происходит на самом деле и какой текст ошибки появляется.';
+            }
+            return isFollowUp
+              ? 'Если развивать это техническое решение дальше, стоит подумать о читаемости, обработке крайних случаев и том, как код будет вести себя при изменении входных данных.'
+              : 'В разработке обычно помогает разложить задачу на входные данные, шаги обработки и ожидаемый результат.\nМожем разобрать архитектуру, логику функции или конкретный фрагмент кода.';
+          },
+        },
+        {
+          id: 'science_nature',
+          label: 'наука и устройство мира',
+          keywords: ['физик', 'космос', 'планет', 'звезд', 'звёзд', 'атом', 'квантов', 'биологи', 'мозг', 'эволюц', 'хими', 'энерги', 'гравитац', 'свет', 'температур', 'климат'],
+          build: function (ctxObj) {
+            return ctxObj.isFollowUp
+              ? 'Если копнуть глубже в этот механизм, ключевой момент здесь в том, как взаимодействуют причины и ограничения среды: изменение одного параметра часто тянет за собой целую цепочку следствий.'
+              : 'Такие темы проще всего понимать через принцип действия и наглядную аналогию, а не через сухие формулы.\nСкажи, нужно ли объяснение совсем простыми словами или с более точными деталями.';
+          },
+        },
+        {
+          id: 'planning_productivity',
+          label: 'планы и задачи',
+          keywords: ['план', 'цел', 'задач', 'успев', 'прокрастинац', 'фокус', 'привычк', 'расписан', 'режим', 'работа', 'учеб', 'проект', 'дедлайн', 'организоват'],
+          build: function (ctxObj) {
+            return ctxObj.isFollowUp
+              ? 'Чтобы план не остался только на бумаге, привяжи первый шаг к конкретному времени и убирай всё лишнее из поля зрения на время этого подхода.'
+              : 'Когда дел много, помогает отделить обязательное от желательного и определить один конкретный шаг, с которого можно начать без сопротивления.\nНапиши, какая у тебя цель или какие задачи лежат на столе.';
+          },
+        },
+        {
+          id: 'writing_language',
+          label: 'тексты, идеи и формулировки',
+          keywords: ['иде', 'написат', 'пост', 'сценари', 'описан', 'заголов', 'стил', 'перевод', 'сократ', 'перефразир', 'объясн', 'слово', 'смысл', 'текст'],
+          build: function (ctxObj) {
+            return ctxObj.isFollowUp
+              ? 'Если менять подачу дальше, можно сместить акцент: сделать текст короче и суше, добавить живых примеров или поменять тон на более спокойный и разговорный.'
+              : 'При работе с текстом многое решает задача и адресат: одно дело — объяснить суть быстро, другое — вовлечь или задать настроение.\nНапиши черновик или опиши, что нужно получить на выходе.';
+          },
+        },
+        {
+          id: 'decisions_psychology',
+          label: 'решения и состояние',
+          keywords: ['устал', 'выгоран', 'стресс', 'тревог', 'настроен', 'мысл', 'решен', 'выбор', 'сложн', 'сомнев', 'отношен', 'границ', 'отдых'],
+          build: function (ctxObj) {
+            return ctxObj.isFollowUp
+              ? 'Иногда ясность появляется не от долгих раздумий, а от честного ответа на вопрос: какой вариант даёт меньше лишнего напряжения прямо сейчас и оставляет свободу манёвра.'
+              : 'Когда в голове всё перемешалось, полезно разделить факты, эмоции и то, что ты реально можешь изменить сегодня.\nХочешь разобрать ситуацию по шагам или просто высказаться?';
+          },
+        },
+      ];
+
+      function tryEvaluateMath(text) {
+        const cleaned = text
+          .replace(/,/g, '.')
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .trim();
+        if (!/^[0-9+\-*/().\s%]+$/.test(cleaned) || !/[+\-*/%]/.test(cleaned)) {
+          return null;
+        }
+        try {
+          const result = Function(`"use strict"; return (${cleaned});`)();
+          if (typeof result === 'number' && Number.isFinite(result)) {
+            const formatted = Number.isInteger(result) ? result : Number(result.toFixed(6));
+            return `${formatted}`;
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function pickVariant(variants, seedText) {
+        let hash = 0;
+        for (let i = 0; i < seedText.length; i++) {
+          hash = (hash * 31 + seedText.charCodeAt(i)) >>> 0;
+        }
+        return variants[hash % variants.length];
+      }
+
+      function scoreDomainModules(lower) {
+        let bestModule = null;
+        let bestScore = 0;
+        let secondScore = 0;
+
+        for (let i = 0; i < aiDomainModules.length; i++) {
+          const mod = aiDomainModules[i];
+          let score = 0;
+          for (let k = 0; k < mod.keywords.length; k++) {
+            const kw = mod.keywords[k];
+            if (lower.includes(kw)) {
+              score += kw.length + 2;
+            }
+          }
+          if (score > bestScore) {
+            secondScore = bestScore;
+            bestScore = score;
+            bestModule = mod;
+          } else if (score > secondScore) {
+            secondScore = score;
+          }
+        }
+
+        return {
+          module: bestModule,
+          score: bestScore,
+          ambiguous: bestScore > 0 && secondScore > 0 && Math.abs(bestScore - secondScore) <= 2,
+        };
+      }
+
+      function hasExplicitTopicSwitch(lower) {
+        for (let i = 0; i < topicSwitchMarkers.length; i++) {
+          if (lower.includes(topicSwitchMarkers[i])) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function hasFollowUpSignal(lower) {
+        if (lower.length <= 28 && /^(а |и |но |тогда |почему |зачем |как |что |где |когда )/i.test(lower)) {
+          return true;
+        }
+        for (let i = 0; i < followUpMarkers.length; i++) {
+          if (lower.includes(followUpMarkers[i])) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function detectTopicAndIntent(raw, lower, history) {
+        const scored = scoreDomainModules(lower);
+        const explicitSwitch = hasExplicitTopicSwitch(lower);
+        const followUpSignal = hasFollowUpSignal(lower);
+        const prevTopic = aiSessionState.activeTopic;
+
+        let chosenTopic = null;
+        let topicSwitched = false;
+        let isFollowUp = false;
+
+        if (scored.module && scored.score > 0) {
+          chosenTopic = scored.module.id;
+          if (prevTopic && prevTopic !== chosenTopic) {
+            topicSwitched = true;
+          } else if (explicitSwitch && prevTopic === chosenTopic) {
+            topicSwitched = true;
+          }
+        } else if (explicitSwitch) {
+          // Пользователь явно меняет тему, но новая тема ещё не названа конкретными ключевыми словами
+          chosenTopic = 'general';
+          topicSwitched = Boolean(prevTopic && prevTopic !== 'general');
+        } else if (followUpSignal && prevTopic) {
+          chosenTopic = prevTopic;
+          isFollowUp = true;
+        } else if (prevTopic && history.length > 1 && raw.split(/\s+/).length <= 5 && !raw.endsWith('?')) {
+          chosenTopic = prevTopic;
+          isFollowUp = true;
+        } else {
+          chosenTopic = 'general';
+          if (prevTopic && prevTopic !== 'general') {
+            topicSwitched = true;
+          }
+        }
+
+        aiSessionState.activeTopic = chosenTopic;
+        aiSessionState.turnCount += 1;
+        aiSessionState.topicHistory.push({
+          turn: aiSessionState.turnCount,
+          topic: chosenTopic,
+          switched: topicSwitched,
+          query: raw,
+        });
+        if (aiSessionState.topicHistory.length > 20) {
+          aiSessionState.topicHistory.shift();
+        }
+
+        const modObj = aiDomainModules.find(function (m) { return m.id === chosenTopic; }) || null;
+
+        return {
+          raw: raw,
+          lower: lower,
+          history: history,
+          topic: chosenTopic,
+          topicLabel: modObj ? modObj.label : 'свободная тема',
+          module: modObj,
+          topicSwitched: topicSwitched,
+          isFollowUp: isFollowUp,
+          ambiguous: scored.ambiguous,
+        };
+      }
+
+      function generateLocalAiReply(userText, history) {
+        const raw = userText.trim();
+        const lower = raw.toLowerCase();
+
+        const mathResult = tryEvaluateMath(raw);
+        if (mathResult !== null) {
+          aiSessionState.activeTopic = 'math';
+          return mathResult;
+        }
+
+        if (/^(привет|здравствуй|здравствуйте|добрый день|добрый вечер|доброе утро|хай|ку|йо)\b/i.test(raw)) {
+          aiSessionState.activeTopic = null;
+          return pickVariant(
+            [
+              'Привет. О чём хочешь поговорить или что разобрать?',
+              'Привет. Задавай любой вопрос или переключайся на любую тему — по ходу разберёмся.',
+              'Здравствуйте. С чего начнём?',
+            ],
+            raw
+          );
+        }
+
+        if (/^(спасибо|благодарю|понял|ясно|ок|окей|хорошо|круто|супер)\b/i.test(raw) && raw.split(/\s+/).length <= 3) {
+          return pickVariant(
+            [
+              'Пожалуйста. Если захочешь продолжить или свернуть в другую сторону — просто напиши.',
+              'Договорились. Можем остаться здесь или сменить тему в любой момент.',
+              'Принято.',
+            ],
+            raw
+          );
+        }
+
+        if (/который час|сколько времени|текущее время/.test(lower)) {
+          const nowTime = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+          return `Сейчас ${nowTime}.`;
+        }
+
+        if (/какая сегодня дата|какое сегодня число|сегодняшняя дата/.test(lower)) {
+          const nowDate = new Date().toLocaleDateString('ru-RU', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          });
+          return `Сегодня ${nowDate}.`;
+        }
+
+        if (/какие темы|о чем мы говорили|о чём мы говорили|сменил тему|текущая тема|история чата/.test(lower)) {
+          const recentTopics = aiSessionState.topicHistory
+            .map(function (item) {
+              const found = aiDomainModules.find(function (m) { return m.id === item.topic; });
+              return found ? found.label : 'свободная тема';
+            })
+            .filter(function (v, idx, arr) { return arr.indexOf(v) === idx; });
+
+          if (!recentTopics.length) {
+            return 'Мы только начали разговор — пока тем ещё не было.';
+          }
+          return `В этом диалоге уже затрагивались: ${recentTopics.join(', ')}. Сейчас фокус — ${
+            aiDomainModules.find(function (m) { return m.id === aiSessionState.activeTopic; })?.label || 'свободная тема'
+          }.`;
+        }
+
+        const ctxObj = detectTopicAndIntent(raw, lower, history);
+
+        if (ctxObj.topicSwitched && !ctxObj.module && hasExplicitTopicSwitch(lower)) {
+          return 'Хорошо, переключаемся. О чём теперь поговорим?';
+        }
+
+        if (ctxObj.module) {
+          return ctxObj.module.build(ctxObj);
+        }
+
+        if (/сравни|разница между|или|плюсы и минусы|за и против/.test(lower)) {
+          return ctxObj.isFollowUp
+            ? 'Если сравнивать дальше, полезно смотреть не только на плюсы в теории, но и на то, какой вариант проще откатить или изменить, если окажется, что он не подошёл.'
+            : 'При сравнении вариантов обычно помогает оценить три вещи: затраты времени и сил, обратимость выбора и то, насколько вариант подходит под конкретную задачу.\nНазови, что именно сравниваем и что для тебя важнее всего.';
+        }
+
+        if (/^(почему|зачем|как|что такое|кто такой|сколько|когда|где)\b/i.test(lower) || raw.endsWith('?')) {
+          return pickVariant(
+            [
+              ctxObj.isFollowUp
+                ? `Если смотреть дальше в контексте того, что ты спросил («${raw.replace(/\?+$/, '')}»), важно понять, какая деталь здесь ключевая: причина, механизм или практическое применение?`
+                : `По вопросу «${raw.replace(/\?+$/, '')}» лучше всего оттолкнуться от сути: что уже известно и какой результат ты хочешь получить? Можем разобрать спокойно и по шагам.`,
+              `Интересный вопрос: «${raw.replace(/\?+$/, '')}». Уточни, в каком ключе тебе удобнее — кратко по делу или с подробным разбором.`,
+            ],
+            raw
+          );
+        }
+
+        return pickVariant(
+          [
+            ctxObj.isFollowUp
+              ? `Продолжаем: «${raw}». Можем развить эту мысль дальше, проверить на примере или перейти к чему-то совсем другому.`
+              : `Принято: «${raw}». Можем обсудить это глубже, переформулировать или в любой момент перейти на другую тему.`,
+            `Услышал. Если хочешь развернуть мысль про «${raw}» или задать вопрос из другой области — пиши.`,
+          ],
+          raw
+        );
+      }
+
+      clearChatBtn?.addEventListener('click', function () {
+        if (isBusy) return;
+        chatHistory.length = 0;
+        aiSessionState.activeTopic = null;
+        aiSessionState.lastSubject = '';
+        aiSessionState.turnCount = 0;
+        aiSessionState.topicHistory.length = 0;
+        if (chatFeed) chatFeed.innerHTML = '';
+      });
+
+      promptInput?.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          composerForm?.requestSubmit();
+        }
+      });
+
+      function appendUserMessage(text) {
+        if (!chatFeed) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'flex justify-end';
+        wrap.innerHTML = `
+          <div class="liquid-pill rounded-3xl rounded-br-lg px-4 py-3 max-w-[85%] text-sm text-white whitespace-pre-wrap">${escapeHtml(text)}</div>
+        `;
+        chatFeed.appendChild(wrap);
+        chatFeed.scrollTop = chatFeed.scrollHeight;
+      }
+
+      function createAssistantMessage() {
+        if (!chatFeed) {
+          return { setText: function () {}, setError: function () {} };
+        }
+        const wrap = document.createElement('div');
+        wrap.className = 'flex justify-start';
+        const card = document.createElement('div');
+        card.className = 'liquid-glass rounded-3xl rounded-bl-lg px-4 py-3.5 max-w-[90%] text-sm text-white/90 whitespace-pre-wrap leading-relaxed';
+        card.textContent = '...';
+        wrap.appendChild(card);
+        chatFeed.appendChild(wrap);
+        chatFeed.scrollTop = chatFeed.scrollHeight;
+
+        return {
+          setText: function (msg) {
+            card.textContent = msg;
+            chatFeed.scrollTop = chatFeed.scrollHeight;
+          },
+          setError: function (msg) {
+            card.className = 'liquid-glass rounded-3xl rounded-bl-lg px-4 py-3.5 max-w-[90%] text-sm text-rose-300 whitespace-pre-wrap leading-relaxed';
+            card.textContent = msg;
+            chatFeed.scrollTop = chatFeed.scrollHeight;
+          },
+        };
+      }
+
+      async function askLocalAiChat(userText) {
+        chatHistory.push({ role: 'user', text: userText });
+        await new Promise(function (resolve) { setTimeout(resolve, 200); });
+        const reply = generateLocalAiReply(userText, chatHistory);
+        chatHistory.push({ role: 'assistant', text: reply });
+        return reply;
+      }
+
+      composerForm?.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (isBusy || !promptInput || !sendBtn) return;
+
+        const text = promptInput.value.trim();
+        if (!text) return;
+
+        isBusy = true;
+        sendBtn.disabled = true;
+        promptInput.value = '';
+
+        appendUserMessage(text);
+        const assistant = createAssistantMessage();
+
+        try {
+          const reply = await askLocalAiChat(text);
+          assistant.setText(reply);
+        } catch (err) {
+          chatHistory.pop();
+          assistant.setError(err && err.message ? err.message : 'Не удалось сформировать ответ.');
+        } finally {
+          isBusy = false;
+          sendBtn.disabled = false;
+          promptInput.focus();
+        }
+      });
+
+      resizeCanvas();
+      updateCountdown();
+      fetchBotTrack(function () {
+        if (isAudioPlaying) syncAudioPosition();
+      });
+      setInterval(updateCountdown, 1000);
+      if (botServerUrl) {
+        setInterval(function () {
+          fetchBotTrack(function () {
+            if (isAudioPlaying) syncAudioPosition();
+          });
+        }, 15000);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
