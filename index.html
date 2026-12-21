@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chill Zone AI — Фильмы и Голосовой Чат</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cz: {
+                            bg: '#141418',
+                            card: '#1D1D24',
+                            cardHover: '#25252E',
+                            border: '#2C2C36',
+                            pink: '#FF5C8A',
+                            peach: '#FCECEB',
+                            accent: '#A855F7',
+                            accentLight: '#C084FC',
+                            yellow: '#E8F255',
+                            purple: '#5B3999'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2C2C36;
+            border-radius: 10px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Анимации для индикатора речи (используются в чате и голосовом режиме) */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.88); opacity: 0.75; }
+            50% { transform: scale(1.12); opacity: 0.25; }
+            100% { transform: scale(0.88); opacity: 0.75; }
+        }
+        @keyframes sound-wave {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .wave-bar {
+            animation: sound-wave 0.9s ease-in-out infinite;
+        }
+        .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+
+        /* Стеклянный эффект для нижней панели и шапок */
+        .glass-nav {
+            background: rgba(24, 24, 30, 0.84);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+        }
+        /* Адаптация под высоту мобильных браузеров */
+        .app-height {
+            height: 100dvh;
+        }
+        /* Мягкий градиентный блюр сверху и снизу */
+        .edge-blur-top {
+            background: linear-gradient(to bottom, rgba(20, 20, 24, 0.85) 0%, rgba(20, 20, 24, 0) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            -webkit-mask-image: linear-gradient(to bottom, black 25%, transparent 100%);
+            mask-image: linear-gradient(to bottom, black 25%, transparent 100%);
+        }
+        .edge-blur-bottom {
+            background: linear-gradient(to top, rgba(20, 20, 24, 0.9) 0%, rgba(20, 20, 24, 0) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            -webkit-mask-image: linear-gradient(to top, black 35%, transparent 100%);
+            mask-image: linear-gradient(to top, black 35%, transparent 100%);
+        }
+    </style>
+</head>
+<body class="bg-[#0B0B0E] text-white font-sans antialiased flex justify-center overflow-hidden selection:bg-cz-accent selection:text-white">
+
+    <!-- Основной контейнер мобильного приложения (центрируется на ПК) -->
+    <div class="w-full max-w-[440px] app-height bg-cz-bg relative flex flex-col overflow-hidden sm:border-x sm:border-cz-border shadow-2xl">
+
+        <!-- Верхний мягкий блюр -->
+        <div class="edge-blur-top pointer-events-none absolute top-0 left-0 right-0 h-10 z-20"></div>
+
+        <!-- ВЕРХНИЙ КОНТЕНТ (Меняется в зависимости от вкладки) -->
+        <div id="view-container" class="flex-1 overflow-y-auto pb-28 scroll-smooth">
+
+            <!-- 1. ВКЛАДКА: ЛЕНТА НОВОСТЕЙ (Чистый вид без верхней панели) -->
+            <div id="tab-feed" class="flex flex-col px-4 pt-5 pb-4">
+                <!-- Строка поиска по ленте (открывается кнопкой с лупой) -->
+                <div id="feed-search-bar" class="hidden mb-3">
+                    <div class="flex items-center gap-2 bg-cz-card border border-cz-accent/40 rounded-2xl px-3.5 py-2.5 shadow-lg">
+                        <i data-lucide="search" class="w-4 h-4 text-cz-accentLight shrink-0"></i>
+                        <input id="feed-search-input" type="text" placeholder="Поиск по ленте..."
+                            oninput="handleFeedSearch(this.value)"
+                            class="flex-1 bg-transparent text-[16px] text-white placeholder-zinc-400 focus:outline-none">
+                        <button type="button" onclick="clearFeedSearch()" class="text-zinc-400 hover:text-white transition" title="Очистить поиск">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Компактный фильтр категорий + Сохранённые -->
+                <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-3 no-scrollbar">
+                    <button onclick="setFeedCategory('all')" data-cat="all" class="feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cz-accent text-white transition">
+                        Все
+                    </button>
+                    <button onclick="setFeedCategory('saved')" data-cat="saved" class="feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cz-card text-zinc-300 border border-cz-border hover:text-white transition flex items-center gap-1">
+                        <span>Сохранённые</span>
+                        <span id="saved-count-badge" class="hidden bg-cz-accent text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
+                    </button>
+                    <button onclick="setFeedCategory('Фильм')" data-cat="Фильм" class="feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cz-card text-zinc-300 border border-cz-border hover:text-white transition">
+                        Фильмы
+                    </button>
+                    <button onclick="setFeedCategory('Сериал')" data-cat="Сериал" class="feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cz-card text-zinc-300 border border-cz-border hover:text-white transition">
+                        Сериалы
+                    </button>
+                    <button onclick="setFeedCategory('Мультфильм')" data-cat="Мультфильм" class="feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cz-card text-zinc-300 border border-cz-border hover:text-white transition">
+                        Мультфильмы
+                    </button>
+                    <button id="btn-refresh-feed" onclick="loadMovieNews(true)"
+                        class="shrink-0 w-8 h-8 rounded-full bg-cz-card hover:bg-cz-cardHover border border-cz-border flex items-center justify-center text-zinc-300 hover:text-cz-accentLight transition active:scale-95"
+                        title="Обновить ленту">
+                        <i id="refresh-feed-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <!-- Список карточек новостей -->
+                <div id="feed-list" class="space-y-3.5">
+                    <!-- Карточки подгружаются динамически -->
+                </div>
+            </div>
+
+            <!-- 2. ВКЛАДКА: ЧАТ (Без верхней шапки) -->
+            <div id="tab-chat" class="hidden flex-col h-full">
+                <!-- Лента сообщений -->
+                <div id="chat-messages" class="flex-1 px-4 pt-5 pb-24 space-y-4 overflow-y-auto">
+                    <!-- Приветственная карточка и сохранённые сообщения рендерятся через JS -->
+                </div>
+            </div>
+
+            <!-- 3. ВКЛАДКА: ЖИВОЙ ГОЛОСОВОЙ РЕЖИМ (Минималистичный) -->
+            <div id="tab-voice" class="hidden fixed inset-0 z-50 flex-col items-center justify-between bg-[#050507] px-6 pt-12 pb-8 text-center overflow-hidden">
+                <!-- Верх: Только название голоса и минимальные точки -->
+                <div id="voice-swipe-header" class="relative z-10 flex flex-col items-center cursor-pointer select-none touch-pan-y" onclick="cycleVoicePreset()" title="Нажми или свайпни, чтобы сменить голос">
+                    <h2 id="voice-preset-name" class="text-[26px] font-bold tracking-tight text-white">Женский</h2>
+                    <div id="voice-dots" class="flex items-center gap-2 mt-3">
+                        <span class="w-1.5 h-1.5 rounded-full bg-white/30 transition-all duration-300"></span>
+                        <span class="w-6 h-1.5 rounded-full bg-cz-accent transition-all duration-300"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-white/30 transition-all duration-300"></span>
+                    </div>
+                    <!-- Скрытый элемент для совместимости с таймером -->
+                    <span id="call-timer" class="hidden">00:00</span>
+                    <span id="voice-preset-desc" class="hidden"></span>
+                </div>
+
+                <!-- Центр: Анимированная сфера из фиолетовых частиц (Canvas) -->
+                <div id="voice-swipe-orb" class="relative flex-1 w-full flex items-center justify-center my-2 touch-pan-y">
+                    <div id="voice-pulse-ring" class="hidden absolute w-56 h-56 rounded-full border border-purple-500/40 animate-pulse-ring pointer-events-none"></div>
+                    <canvas id="voice-orb-canvas" class="w-full h-full max-w-[360px] max-h-[360px]"></canvas>
+                    <!-- Тонкий статус/субтитры поверх нижней части сферы -->
+                    <p id="voice-status-text" class="absolute bottom-2 left-1/2 -translate-x-1/2 w-full px-4 text-xs text-zinc-300/90 truncate"></p>
+                </div>
+
+                <!-- Низ: Кнопка микрофона, центральная кнопка и крестик -->
+                <div class="relative z-10 flex items-center justify-between gap-3 w-full max-w-[360px]">
+                    <button id="btn-mic-toggle" onclick="toggleVoiceConversation()"
+                        class="w-14 h-14 rounded-full bg-[#1C1C20] hover:bg-[#2A2A30] border border-white/10 text-zinc-300 flex items-center justify-center transition active:scale-95 shrink-0"
+                        title="Включить/выключить микрофон">
+                        <i id="mic-icon" data-lucide="mic-off" class="w-5 h-5"></i>
+                    </button>
+
+                    <button id="btn-voice-main" onclick="handleMainVoiceButton()"
+                        class="flex-1 h-14 rounded-full bg-purple-600/90 hover:bg-purple-500 border border-purple-400/30 text-white font-semibold text-[15px] flex items-center justify-center transition active:scale-[0.98] shadow-lg shadow-purple-900/30">
+                        Начать разговор
+                    </button>
+
+                    <button onclick="stopVoiceAndChat()"
+                        class="w-14 h-14 rounded-full bg-[#1C1C20] hover:bg-[#2A2A30] border border-white/10 text-zinc-300 flex items-center justify-center transition active:scale-95 shrink-0"
+                        title="Закрыть">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+        <!-- Нижний мягкий блюр (под плавающей навигацией) -->
+        <div class="edge-blur-bottom pointer-events-none fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] h-28 z-20"></div>
+
+        <!-- ПОЛЕ ВВОДА СООБЩЕНИЯ (Показывается только во вкладке Чата) -->
+        <div id="chat-input-bar" class="hidden fixed bottom-[86px] left-1/2 -translate-x-1/2 w-full max-w-[440px] px-3 z-30">
+            <form onsubmit="handleChatSubmit(event)" class="glass-nav rounded-full p-1.5 pl-4 flex items-center gap-2">
+                <input id="user-input" type="text" placeholder="Напиши сообщение..." autocomplete="off"
+                    class="flex-1 bg-transparent text-[16px] text-white placeholder-zinc-400 focus:outline-none">
+                <button type="button" onclick="switchTab('voice')" title="Голосовой режим"
+                    class="w-9 h-9 rounded-full bg-cz-cardHover hover:bg-cz-accent hover:text-white text-zinc-300 flex items-center justify-center transition shrink-0">
+                    <i data-lucide="mic" class="w-4 h-4"></i>
+                </button>
+                <button type="submit" id="send-btn"
+                    class="w-9 h-9 rounded-full bg-cz-accent hover:bg-purple-500 text-white flex items-center justify-center transition shrink-0 active:scale-90">
+                    <i data-lucide="arrow-up" class="w-5 h-5 stroke-[2.5]"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- НИЖНЯЯ ПЛАВАЮЩАЯ НАВИГАЦИЯ -->
+        <div id="bottom-nav-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-full max-w-[416px] px-3 z-40 flex items-center gap-2.5">
+            <nav class="glass-nav flex-1 rounded-full px-2 py-1.5 flex items-center justify-around">
+                <button onclick="switchTab('feed')" id="nav-feed" class="nav-item flex flex-col items-center justify-center py-1.5 px-3 rounded-full transition bg-white/10 text-cz-accentLight">
+                    <i data-lucide="newspaper" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium mt-0.5">Лента</span>
+                </button>
+
+                <button onclick="switchTab('voice')" id="nav-voice" class="nav-item flex flex-col items-center justify-center py-1.5 px-3 rounded-full transition text-zinc-400 hover:text-white">
+                    <i data-lucide="audio-lines" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium mt-0.5">Голос</span>
+                </button>
+
+                <button onclick="switchTab('chat')" id="nav-chat" class="nav-item relative flex flex-col items-center justify-center py-1.5 px-4 rounded-full transition text-zinc-400 hover:text-white">
+                    <i data-lucide="message-circle" class="w-5 h-5 fill-current"></i>
+                    <span class="text-[10px] font-medium mt-0.5">Чаты</span>
+                    <span id="chat-badge" class="absolute -top-0.5 right-1.5 bg-purple-600 text-white text-[9px] font-bold px-1.5 py-0.2 rounded-full min-w-[16px] text-center border border-[#18181E]">1</span>
+                </button>
+            </nav>
+
+            <!-- Отдельная круглая кнопка поиска по ленте -->
+            <button onclick="toggleFeedSearch()" title="Поиск по ленте кино" class="glass-nav w-14 h-14 rounded-full flex items-center justify-center text-white hover:text-cz-accentLight transition active:scale-95 shrink-0">
+                <i data-lucide="search" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Кастомный Toast для уведомлений -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] bg-cz-card border border-cz-accent/40 text-white text-sm px-4 py-2.5 rounded-2xl shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-cz-accentLight"></i>
+        <span id="toast-text"></span>
+    </div>
+
+    <script>
+        // Инициализация иконок Lucide
+        lucide.createIcons();
+
+        // Ключи для localStorage
+        const STORAGE_KEYS = {
+            chat: 'cz_chat_history_v2',
+            memory: 'cz_user_memory_v2',
+            savedNews: 'cz_saved_news_v2',
+            feedItems: 'cz_feed_items_v2',
+            voicePreset: 'cz_voice_preset_v2'
+        };
+
+        // Состояние приложения
+        let chatHistory = [];
+        let userMemory = { name: '', lastTopic: '' };
+        let savedNewsTitles = [];
+        let feedSearchQuery = '';
+        let isVoiceActive = false;
+        let recognition = null;
+        let callTimerInterval = null;
+        let callSeconds = 0;
+        let availableVoices = [];
+
+        // Пресеты голосов
+        const voicePresets = [
+            { name: 'Мужской', desc: 'Спокойный и уверенный', gender: 'male' },
+            { name: 'Женский', desc: 'Тёплый и поддерживающий', gender: 'female' },
+            { name: 'Энергичный', desc: 'Яркий и дружелюбный', gender: 'energetic' }
+        ];
+        let currentPresetIndex = 1;
+        let orbState = 'idle'; // idle | listening | thinking | speaking
+        let orbAnimationId = null;
+
+        // Загрузка данных из localStorage
+        function loadAppState() {
+            try {
+                const savedChat = localStorage.getItem(STORAGE_KEYS.chat);
+                if (savedChat) chatHistory = JSON.parse(savedChat);
+
+                const savedMem = localStorage.getItem(STORAGE_KEYS.memory);
+                if (savedMem) userMemory = JSON.parse(savedMem);
+
+                const savedBookmarks = localStorage.getItem(STORAGE_KEYS.savedNews);
+                if (savedBookmarks) savedNewsTitles = JSON.parse(savedBookmarks);
+
+                const savedFeed = localStorage.getItem(STORAGE_KEYS.feedItems);
+                if (savedFeed) {
+                    const parsed = JSON.parse(savedFeed);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        feedItems = parsed;
+                        feedLoadedOnce = true;
+                    }
+                }
+
+                const savedPreset = localStorage.getItem(STORAGE_KEYS.voicePreset);
+                if (savedPreset !== null) {
+                    const idx = parseInt(savedPreset, 10);
+                    if (!Number.isNaN(idx) && idx >= 0 && idx < voicePresets.length) {
+                        currentPresetIndex = idx;
+                    }
+                }
+            } catch (e) {
+                console.warn('Не удалось загрузить состояние:', e);
+            }
+            updateVoicePresetUI();
+            updateSavedBadge();
+            renderChatFromHistory();
+        }
+
+        function saveAppState() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.chat, JSON.stringify(chatHistory));
+                localStorage.setItem(STORAGE_KEYS.memory, JSON.stringify(userMemory));
+                localStorage.setItem(STORAGE_KEYS.savedNews, JSON.stringify(savedNewsTitles));
+                localStorage.setItem(STORAGE_KEYS.feedItems, JSON.stringify(feedItems));
+                localStorage.setItem(STORAGE_KEYS.voicePreset, String(currentPresetIndex));
+            } catch (e) {
+                console.warn('Не удалось сохранить состояние:', e);
+            }
+        }
+
+        // Подгрузка реальных голосов браузера
+        function loadBrowserVoices() {
+            if (!('speechSynthesis' in window)) return;
+            availableVoices = window.speechSynthesis.getVoices() || [];
+        }
+        if ('speechSynthesis' in window) {
+            loadBrowserVoices();
+            window.speechSynthesis.onvoiceschanged = loadBrowserVoices;
+        }
+
+        function updateVoicePresetUI() {
+            const preset = voicePresets[currentPresetIndex];
+            const nameEl = document.getElementById('voice-preset-name');
+            const descEl = document.getElementById('voice-preset-desc');
+            if (nameEl) nameEl.textContent = preset.name;
+            if (descEl) descEl.textContent = preset.desc;
+
+            const dotsContainer = document.getElementById('voice-dots');
+            if (!dotsContainer) return;
+            Array.from(dotsContainer.children).forEach((dot, idx) => {
+                if (idx === currentPresetIndex) {
+                    dot.className = 'w-6 h-1.5 rounded-full bg-cz-accent transition-all duration-300';
+                } else {
+                    dot.className = 'w-1.5 h-1.5 rounded-full bg-white/30 transition-all duration-300';
+                }
+            });
+        }
+
+        function cycleVoicePreset(direction = 1) {
+            currentPresetIndex = (currentPresetIndex + direction + voicePresets.length) % voicePresets.length;
+            updateVoicePresetUI();
+            saveAppState();
+        }
+
+        // Свайп для переключения пресета голоса
+        function initVoiceSwipeGestures() {
+            const targets = [
+                document.getElementById('voice-swipe-header'),
+                document.getElementById('voice-swipe-orb')
+            ];
+            targets.forEach(el => {
+                if (!el) return;
+                let startX = 0;
+                el.addEventListener('touchstart', (e) => {
+                    startX = e.changedTouches[0].screenX;
+                }, { passive: true });
+                el.addEventListener('touchend', (e) => {
+                    const diffX = e.changedTouches[0].screenX - startX;
+                    if (Math.abs(diffX) > 45) {
+                        cycleVoicePreset(diffX < 0 ? 1 : -1);
+                    }
+                }, { passive: true });
+            });
+        }
+
+        // Анимированная фиолетовая сфера из частиц
+        function initVoiceOrb() {
+            const canvas = document.getElementById('voice-orb-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const size = 360;
+            canvas.width = size;
+            canvas.height = size;
+            const cx = size / 2;
+            const cy = size / 2;
+
+            const particles = Array.from({ length: 220 }, () => {
+                const angle = Math.random() * Math.PI * 2;
+                const radius = Math.pow(Math.random(), 0.7) * 115;
+                return {
+                    angle,
+                    baseRadius: radius,
+                    speed: (Math.random() - 0.5) * 0.008,
+                    size: Math.random() * 2.4 + 0.6,
+                    alpha: Math.random() * 0.8 + 0.2,
+                    hue: 260 + Math.random() * 55,
+                    isAccent: Math.random() > 0.94
+                };
+            });
+
+            if (orbAnimationId) cancelAnimationFrame(orbAnimationId);
+
+            function draw(t) {
+                ctx.clearRect(0, 0, size, size);
+
+                const pulseAmp = orbState === 'speaking' ? 14 : (orbState === 'listening' ? 9 : 4);
+                const pulseSpeed = orbState === 'speaking' ? 0.009 : (orbState === 'thinking' ? 0.006 : 0.002);
+                const pulse = Math.sin(t * pulseSpeed) * pulseAmp;
+
+                const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, 130 + pulse);
+                glow.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+                glow.addColorStop(0.18, 'rgba(192, 132, 252, 0.78)');
+                glow.addColorStop(0.45, 'rgba(124, 58, 237, 0.34)');
+                glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 135 + pulse, 0, Math.PI * 2);
+                ctx.fill();
+
+                particles.forEach(p => {
+                    p.angle += p.speed * (orbState === 'speaking' ? 2.4 : orbState === 'thinking' ? 2 : 1);
+                    const r = p.baseRadius + Math.sin(t * 0.002 + p.angle * 3) * (orbState === 'speaking' ? 12 : 5) + pulse * 0.4;
+                    const x = cx + Math.cos(p.angle) * r;
+                    const y = cy + Math.sin(p.angle) * r;
+
+                    ctx.beginPath();
+                    ctx.arc(x, y, p.isAccent ? p.size * 2.2 : p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = p.isAccent
+                        ? `hsla(${p.hue + 25}, 95%, 80%, ${p.alpha})`
+                        : `hsla(${p.hue}, 90%, 78%, ${p.alpha})`;
+                    ctx.fill();
+                });
+
+                orbAnimationId = requestAnimationFrame(draw);
+            }
+            orbAnimationId = requestAnimationFrame(draw);
+        }
+
+        // Показать уведомление вместо alert()
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 3200);
+        }
+
+        // Переключение вкладок
+        function switchTab(tab) {
+            // Если уходим из голосового режима — останавливаем речь и микрофон
+            if (tab !== 'voice' && isVoiceActive) {
+                stopVoiceConversation();
+            }
+
+            const views = {
+                feed: document.getElementById('tab-feed'),
+                chat: document.getElementById('tab-chat'),
+                voice: document.getElementById('tab-voice')
+            };
+            const navs = {
+                feed: document.getElementById('nav-feed'),
+                chat: document.getElementById('nav-chat'),
+                voice: document.getElementById('nav-voice')
+            };
+
+            Object.keys(views).forEach(k => {
+                views[k].classList.add('hidden');
+                views[k].classList.remove('flex');
+                navs[k].classList.remove('bg-white/10', 'text-cz-accentLight', 'text-white');
+                navs[k].classList.add('text-zinc-400');
+            });
+
+            views[tab].classList.remove('hidden');
+            views[tab].classList.add('flex');
+
+            if (tab === 'chat') {
+                navs.chat.classList.add('bg-white/10', 'text-cz-accentLight');
+                navs.chat.classList.remove('text-zinc-400');
+                document.getElementById('chat-input-bar').classList.remove('hidden');
+                document.getElementById('bottom-nav-bar').classList.remove('hidden');
+                document.getElementById('chat-badge').classList.add('hidden');
+                scrollToBottom();
+            } else if (tab === 'voice') {
+                document.getElementById('chat-input-bar').classList.add('hidden');
+                document.getElementById('bottom-nav-bar').classList.add('hidden');
+                initVoiceOrb();
+            } else if (tab === 'feed') {
+                document.getElementById('chat-input-bar').classList.add('hidden');
+                document.getElementById('bottom-nav-bar').classList.remove('hidden');
+                navs.feed.classList.add('bg-white/10', 'text-cz-accentLight');
+                navs.feed.classList.remove('text-zinc-400');
+                if (!feedLoadedOnce) {
+                    loadMovieNews(false);
+                } else {
+                    renderFeedList();
+                }
+            }
+        }
+
+        // ==========================================
+        // ЛЕНТА НОВОСТЕЙ (Поиск, закладки, фильтры)
+        // ==========================================
+        let feedLoadedOnce = false;
+        let isFeedLoading = false;
+        let currentFeedCategory = 'all';
+        let feedItems = [];
+        let seenNewsTitles = [];
+
+        function toggleFeedSearch() {
+            switchTab('feed');
+            const bar = document.getElementById('feed-search-bar');
+            const input = document.getElementById('feed-search-input');
+            if (!bar || !input) return;
+            const isHidden = bar.classList.contains('hidden');
+            if (isHidden) {
+                bar.classList.remove('hidden');
+                setTimeout(() => input.focus(), 50);
+            } else if (!input.value.trim()) {
+                bar.classList.add('hidden');
+            } else {
+                input.focus();
+            }
+        }
+
+        function handleFeedSearch(value) {
+            feedSearchQuery = value.trim().toLowerCase();
+            renderFeedList();
+        }
+
+        function clearFeedSearch() {
+            feedSearchQuery = '';
+            const input = document.getElementById('feed-search-input');
+            const bar = document.getElementById('feed-search-bar');
+            if (input) input.value = '';
+            if (bar) bar.classList.add('hidden');
+            renderFeedList();
+        }
+
+        function toggleSaveNews(title) {
+            const idx = savedNewsTitles.indexOf(title);
+            if (idx > -1) {
+                savedNewsTitles.splice(idx, 1);
+                showToast('Убрано из сохранённых');
+            } else {
+                savedNewsTitles.push(title);
+                showToast('Добавлено в «Сохранённые»');
+            }
+            updateSavedBadge();
+            saveAppState();
+            renderFeedList();
+        }
+
+        function updateSavedBadge() {
+            const badge = document.getElementById('saved-count-badge');
+            if (!badge) return;
+            if (savedNewsTitles.length > 0) {
+                badge.textContent = savedNewsTitles.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function setFeedCategory(cat) {
+            currentFeedCategory = cat;
+            document.querySelectorAll('.feed-cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cz-accent text-white transition flex items-center gap-1';
+                } else {
+                    btn.className = 'feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cz-card text-zinc-300 border border-cz-border hover:text-white transition flex items-center gap-1';
+                }
+            });
+            renderFeedList();
+        }
+
+        function renderFeedSkeletons() {
+            const list = document.getElementById('feed-list');
+            if (!list) return;
+            list.innerHTML = Array.from({ length: 4 }).map(() => `
+                <div class="bg-cz-card border border-cz-border rounded-3xl p-4 animate-pulse">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="h-4 w-20 bg-white/10 rounded-full"></div>
+                        <div class="h-3 w-16 bg-white/10 rounded-full"></div>
+                    </div>
+                    <div class="h-5 w-4/5 bg-white/10 rounded-lg mb-2"></div>
+                    <div class="h-3.5 w-full bg-white/5 rounded mb-1.5"></div>
+                    <div class="h-3.5 w-2/3 bg-white/5 rounded"></div>
+                </div>
+            `).join('');
+        }
+
+        function renderFeedList() {
+            const list = document.getElementById('feed-list');
+            if (!list) return;
+
+            let filtered = feedItems;
+            if (currentFeedCategory === 'saved') {
+                filtered = filtered.filter(item => savedNewsTitles.includes(item.title));
+            } else if (currentFeedCategory !== 'all') {
+                filtered = filtered.filter(item => item.category.toLowerCase().includes(currentFeedCategory.toLowerCase()));
+            }
+
+            if (feedSearchQuery) {
+                filtered = filtered.filter(item =>
+                    item.title.toLowerCase().includes(feedSearchQuery) ||
+                    item.summary.toLowerCase().includes(feedSearchQuery) ||
+                    item.category.toLowerCase().includes(feedSearchQuery)
+                );
+            }
+
+            if (filtered.length === 0) {
+                const emptyMsg = currentFeedCategory === 'saved'
+                    ? 'Пока нет сохранённых релизов. Нажми на закладку на любой карточке!'
+                    : feedSearchQuery
+                    ? `По запросу «${feedSearchQuery}» ничего не найдено.`
+                    : 'В этой категории пока нет новостей. Нажми «Обновить» сверху!';
+                list.innerHTML = `
+                    <div class="bg-cz-card border border-cz-border rounded-3xl p-6 text-center">
+                        <p class="text-sm text-zinc-400">${emptyMsg}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = filtered.map(item => {
+                const catColor = item.category.toLowerCase().includes('мульт')
+                    ? 'bg-pink-500/15 text-pink-300 border-pink-500/30'
+                    : item.category.toLowerCase().includes('сериал')
+                    ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+                    : 'bg-purple-500/20 text-purple-300 border-purple-500/30';
+
+                const isSaved = savedNewsTitles.includes(item.title);
+                const safeTitle = item.title.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(item.title + ' новости кино')}`;
+
+                return `
+                    <article class="bg-cz-card border border-cz-border hover:border-purple-500/40 rounded-3xl p-4 transition shadow-lg">
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${catColor}">
+                                ${item.category}
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-mono text-zinc-500">${item.date || 'Сегодня'}</span>
+                                <button onclick="toggleSaveNews('${safeTitle}')"
+                                    class="w-7 h-7 rounded-full flex items-center justify-center transition active:scale-90 ${isSaved ? 'bg-purple-500/25 text-purple-300' : 'bg-white/5 text-zinc-400 hover:text-white'}"
+                                    title="${isSaved ? 'Убрать из сохранённых' : 'Буду смотреть'}">
+                                    <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <h3 class="text-[16px] font-bold text-white leading-snug mb-1.5">${item.title}</h3>
+                        <p class="text-xs text-zinc-300 leading-relaxed mb-3.5">${item.summary}</p>
+                        <div class="flex items-center gap-2 pt-2.5 border-t border-white/5">
+                            <button onclick="discussNewsInChat('${safeTitle}')"
+                                class="flex-1 bg-cz-accent hover:bg-purple-500 text-white font-semibold text-xs py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition active:scale-95">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                <span>Обсудить с ИИ</span>
+                            </button>
+                            <a href="${item.url || searchUrl}" target="_blank" rel="noopener noreferrer"
+                                class="bg-cz-cardHover hover:bg-white/10 text-zinc-200 border border-white/10 text-xs font-medium py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition active:scale-95">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                <span>Источник</span>
+                            </a>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function discussNewsInChat(title) {
+            switchTab('chat');
+            sendQuickPrompt(`Давай обсудим новость: ${title}`);
+        }
+
+        // Локальная база новостей о кино, сериалах и мультфильмах
+        const LOCAL_NEWS_POOL = [
+            { category: 'Фильм', date: 'Декабрь 2026', title: 'Кристофер Нолан готовит масштабный sci-fi триллер', summary: 'Режиссёр приступил к съёмкам нового оригинального фильма с практическими спецэффектами и минимальной графикой.' },
+            { category: 'Сериал', date: 'Декабрь 2026', title: 'Второй сезон «Разделения» побил рекорд просмотров', summary: 'Психологический триллер стал самым обсуждаемым релизом сезона благодаря напряжённому финалу и новым сюжетным поворотам.' },
+            { category: 'Мультфильм', date: 'Декабрь 2026', title: 'Pixar показала первый тизер нового приключения', summary: 'Зрителей ждёт история о путешествии между параллельными мирами воспоминаний с фирменным юмором студии.' },
+            { category: 'Фильм', date: 'Ноябрь 2026', title: 'Продолжение «Дюны» получило дату мировой премьеры', summary: 'Дени Вильнёв подтвердил, что финальная глава трилогии уже находится в активной стадии пост-продакшна.' },
+            { category: 'Сериал', date: 'Ноябрь 2026', title: 'HBO анонсировала приквел культового детектива', summary: 'События развернутся в 1990-х годах, а главные роли исполнят новые приглашённые звёзды.' },
+            { category: 'Мультфильм', date: 'Ноябрь 2026', title: 'Японское аниме о небесном городе собрало аншлаги', summary: 'Картина с ручной рисовкой покорила фестивали и получила восторженные отзывы критиков за атмосферу.' },
+            { category: 'Фильм', date: 'Октябрь 2026', title: 'Комедия о путешествиях во времени возглавила прокат', summary: 'Лёгкий и динамичный фильм неожиданно обошёл крупные блокбастеры по сборам за первый уикенд.' },
+            { category: 'Сериал', date: 'Октябрь 2026', title: 'Вышел новый мини-сериал про загадки Арктики', summary: 'Восемь серий напряжённой мистики в декорациях заснеженной исследовательской станции.' },
+            { category: 'Мультфильм', date: 'Октябрь 2026', title: 'DreamWorks вернётся к классической 2D-анимации', summary: 'Студия объявила о разработке нового фэнтези-мультфильма, где смешают традиционную рисовку и современные технологии.' },
+            { category: 'Фильм', date: 'Сентябрь 2026', title: 'Режиссёр «Джона Уика» снимет нео-нуар боевик', summary: 'Обещают стильный свет, длинные экшен-сцены одним дублем и неожиданный актёрский дуэт.' },
+            { category: 'Сериал', date: 'Сентябрь 2026', title: 'Научно-фантастическая драма продлена на 3 сезон', summary: 'Создатели пообещали раскрыть главную тайну космической колонии уже в первых эпизодах.' },
+            { category: 'Мультфильм', date: 'Сентябрь 2026', title: 'Премьера нового семейного мультфильма о роботах', summary: 'Тёплая история о дружбе маленького изобретателя и старого домашнего помощника.' }
+        ];
+
+        // База рекомендаций для генерации карточек [MOVIE_CARD]
+        const MOVIE_RECOMMENDATIONS = {
+            movie: [
+                { title: 'Интерстеллар', year: '2014', rating: '8.6', type: 'Фильм', desc: 'Масштабная космическая одиссея Кристофера Нолана о времени, любви и поиске нового дома.' },
+                { title: 'Начало', year: '2010', rating: '8.7', type: 'Фильм', desc: 'Захватывающий триллер о проникновении в сны и краже идей прямо из подсознания.' },
+                { title: 'Дюна', year: '2021', rating: '7.7', type: 'Фильм', desc: 'Эпическая фантастика Дени Вильнёва с потрясающей атмосферой пустынной планеты Арракис.' },
+                { title: 'Достать ножи', year: '2019', rating: '8.1', type: 'Фильм', desc: 'Ироничный и стильный детектив с яркими персонажами и неожиданными поворотами.' }
+            ],
+            series: [
+                { title: 'Разделение', year: '2022', rating: '8.4', type: 'Сериал', desc: 'Психологический триллер о корпорации, где память сотрудников разделяют на рабочую и личную.' },
+                { title: 'Очень странные дела', year: '2016', rating: '8.4', type: 'Сериал', desc: 'Ностальгическая мистика о дружбе, тайных экспериментах и параллельном мире.' },
+                { title: 'Аркейн', year: '2021', rating: '8.8', type: 'Сериал', desc: 'Визуальный шедевр о конфликте двух городов и судьбе двух сестёр.' }
+            ],
+            cartoon: [
+                { title: 'Человек-паук: Через вселенные', year: '2018', rating: '8.2', type: 'Мультфильм', desc: 'Драйвовая и невероятно стильная анимация с крутым саундтреком.' },
+                { title: 'Душа', year: '2020', rating: '8.4', type: 'Мультфильм', desc: 'Тёплая история от Pixar о поиске смысла жизни, мечтах и джазе.' },
+                { title: 'Унесённые призраками', year: '2001', rating: '8.5', type: 'Мультфильм', desc: 'Волшебное аниме Хаяо Миядзаки о смелости и мире духов.' }
+            ]
+        };
+
+        function formatMovieCard(movie) {
+            return `[MOVIE_CARD]\ntitle: ${movie.title}\nyear: ${movie.year}\nrating: ${movie.rating}\ntype: ${movie.type}\ndesc: ${movie.desc}\n[/MOVIE_CARD]`;
+        }
+
+        async function loadMovieNews(isRefresh = false) {
+            if (isFeedLoading) return;
+            isFeedLoading = true;
+
+            const icon = document.getElementById('refresh-feed-icon');
+            if (icon) icon.classList.add('animate-spin');
+
+            if (!isRefresh || feedItems.length === 0) {
+                renderFeedSkeletons();
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 350));
+
+            let available = LOCAL_NEWS_POOL.filter(n => !seenNewsTitles.includes(n.title));
+            if (available.length < 4) {
+                seenNewsTitles = [];
+                available = [...LOCAL_NEWS_POOL];
+            }
+
+            for (let i = available.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [available[i], available[j]] = [available[j], available[i]];
+            }
+
+            const batch = available.slice(0, 4);
+            feedItems = isRefresh ? [...batch, ...feedItems].slice(0, 20) : batch;
+            seenNewsTitles.push(...batch.map(n => n.title));
+            feedLoadedOnce = true;
+
+            saveAppState();
+
+            if (isRefresh) {
+                showToast(`Добавлено новостей: ${batch.length}`);
+            }
+
+            isFeedLoading = false;
+            if (icon) icon.classList.remove('animate-spin');
+            renderFeedList();
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('view-container');
+            const chat = document.getElementById('chat-messages');
+            requestAnimationFrame(() => {
+                if (chat) {
+                    chat.scrollTo({ top: chat.scrollHeight, behavior: 'smooth' });
+                }
+                if (container) {
+                    container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+                }
+            });
+        }
+
+        // Отрисовка приветственной карточки и истории чата из localStorage
+        function renderWelcomeCard() {
+            const chat = document.getElementById('chat-messages');
+            if (!chat) return;
+            const welcome = document.createElement('div');
+            welcome.className = 'flex flex-col items-start gap-2';
+            welcome.innerHTML = `
+                <div class="bg-cz-card border border-cz-border rounded-3xl rounded-tl-md p-4 max-w-[90%] shadow-lg">
+                    <p class="text-[15px] leading-relaxed text-zinc-100">
+                        Привет! Я твой собеседник <span class="font-bold text-cz-accentLight">Chill Zone</span>
+                    </p>
+                    <p class="text-sm text-zinc-400 mt-1.5 leading-relaxed">
+                        Можем поболтать о чём угодно, подобрать фильм на вечер или поговорить вживую через «Голос»!
+                    </p>
+                    <div class="flex flex-wrap gap-2 mt-3.5">
+                        <button onclick="sendQuickPrompt('Посоветуй фильм на вечер')" class="text-xs bg-cz-bg hover:bg-purple-500/20 border border-cz-border hover:border-purple-500/40 rounded-xl px-3 py-1.5 text-zinc-200 transition">
+                            Посоветуй фильм
+                        </button>
+                        <button onclick="sendQuickPrompt('Случайная идея, чем заняться')" class="text-xs bg-cz-bg hover:bg-purple-500/20 border border-cz-border hover:border-purple-500/40 rounded-xl px-3 py-1.5 text-zinc-200 transition">
+                            Случайная идея
+                        </button>
+                        <button onclick="sendQuickPrompt('Расскажи анекдот')" class="text-xs bg-cz-bg hover:bg-purple-500/20 border border-cz-border hover:border-purple-500/40 rounded-xl px-3 py-1.5 text-zinc-200 transition">
+                            Анекдот
+                        </button>
+                    </div>
+                </div>
+                <span class="text-[11px] text-zinc-500 ml-2">онлайн</span>
+            `;
+            chat.appendChild(welcome);
+        }
+
+        function renderChatFromHistory() {
+            const chat = document.getElementById('chat-messages');
+            if (!chat) return;
+            chat.innerHTML = '';
+            renderWelcomeCard();
+            chatHistory.forEach(msg => {
+                const role = msg.role === 'model' ? 'ai' : 'user';
+                appendMessage(role, msg.text, msg.sources || [], msg.time || '');
+            });
+        }
+
+        function clearChatHistory() {
+            chatHistory = [];
+            userMemory.lastTopic = '';
+            saveAppState();
+            renderChatFromHistory();
+            showToast('История чата очищена');
+        }
+
+        // Автономный живой собеседник (с генерацией карточек фильмов)
+        async function askLocalCompanion(userQuery, isVoiceMode = false) {
+            const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            chatHistory.push({ role: "user", text: userQuery, time });
+            await new Promise(resolve => setTimeout(resolve, isVoiceMode ? 350 : 450));
+
+            const raw = userQuery.trim();
+            const q = raw.toLowerCase();
+            let replyText = '';
+
+            // 0. Простая математика
+            const mathMatch = raw.match(/(\d+(?:[.,]\d+)?)\s*([+\-*/])\s*(\d+(?:[.,]\d+)?)/);
+            if (mathMatch) {
+                const a = parseFloat(mathMatch[1].replace(',', '.'));
+                const op = mathMatch[2];
+                const b = parseFloat(mathMatch[3].replace(',', '.'));
+                let res = null;
+                if (op === '+') res = a + b;
+                else if (op === '-') res = a - b;
+                else if (op === '*') res = a * b;
+                else if (op === '/' && b !== 0) res = +(a / b).toFixed(4);
+                replyText = res !== null
+                    ? `Легко! ${a} ${op} ${b} = **${res}** 🧮`
+                    : 'На ноль делить нельзя, даже если очень хочется 😄';
+            } else if (/посоветуй\s+мульт|что\s+посмотреть\s+из\s+мульт|мультфильм/.test(q)) {
+                const pick = MOVIE_RECOMMENDATIONS.cartoon[Math.floor(Math.random() * MOVIE_RECOMMENDATIONS.cartoon.length)];
+                replyText = `Держи отличный вариант мультфильма:\n${formatMovieCard(pick)}`;
+            } else if (/посоветуй\s+сериал|что\s+посмотреть\s+из\s+сериал|сериал/.test(q)) {
+                const pick = MOVIE_RECOMMENDATIONS.series[Math.floor(Math.random() * MOVIE_RECOMMENDATIONS.series.length)];
+                replyText = `Вот крутой сериал, который точно затянет:\n${formatMovieCard(pick)}`;
+            } else if (/посоветуй\s+фильм|что\s+посмотреть|кино\s+на\s+вечер|фильм\s+на\s+вечер/.test(q)) {
+                const pick = MOVIE_RECOMMENDATIONS.movie[Math.floor(Math.random() * MOVIE_RECOMMENDATIONS.movie.length)];
+                replyText = `Лови классную рекомендацию на вечер:\n${formatMovieCard(pick)}`;
+            } else {
+                // 1. Запоминаем имя пользователя
+                const nameMatch = raw.match(/(?:меня зовут|я\s+—?\s*)([А-ЯЁа-яёA-Za-z]{2,20})/i);
+                if (nameMatch && !/устал|грустно|дома|тут|здесь|хочу|не\s|в\s|просто|очень|тоже|уже/i.test(nameMatch[1])) {
+                    userMemory.name = nameMatch[1].charAt(0).toUpperCase() + nameMatch[1].slice(1);
+                    replyText = `Приятно познакомиться, ${userMemory.name}! Запомнил. О чём хочешь поговорить?`;
+                } else if (/как меня зовут|помнишь моё имя|помнишь мое имя/.test(q)) {
+                    replyText = userMemory.name
+                        ? `Конечно помню! Тебя зовут ${userMemory.name} 😊`
+                        : 'Ты ещё не представлялся! Как тебя зовут?';
+                } else if (/как тебя зовут|кто ты|ты кто|ты ии|ты бот/.test(q)) {
+                    replyText = 'Я Chill Zone — твой виртуальный собеседник. Могу поддержать разговор, посоветовать фильм с карточкой, посчитать примеры или просто поболтать ✨';
+                } else if (/сколько времени|который час|какое число|какой день|дата/.test(q)) {
+                    const now = new Date();
+                    const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                    const dateStr = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+                    replyText = `Сейчас ${timeStr}, а на календаре — ${dateStr}.`;
+                } else if (/привет|здравствуй|хай|hello|hi|доброе утро|добрый день|добрый вечер|йоу|салют/.test(q)) {
+                    const namePart = userMemory.name ? `, ${userMemory.name}` : '';
+                    const opts = [
+                        `Привет${namePart}! Рад тебя слышать 😊 Как проходит твой день?`,
+                        `Хей${namePart}! Всё отлично, как сам? О чём поболтаем?`,
+                        `Привет-привет${namePart}! Хорошо, что заглянул. Чем занимаешься?`
+                    ];
+                    replyText = opts[Math.floor(Math.random() * opts.length)];
+                } else if (/чем заняться|что поделать|скучно|не знаю что делать|случайная идея/.test(q)) {
+                    const ideas = [
+                        'Можно сделать себе вкусный чай, включить любимый плейлист и просто перезагрузиться на 20 минут.',
+                        'Попробуй заглянуть во вкладку **«Лента»** — там свежие новости кино и мультфильмов, может, что-то зацепит!',
+                        'Как вариант: прогуляться без цели минут 15, послушать подкаст или наконец начать дело, которое давно откладывал.'
+                    ];
+                    replyText = ideas[Math.floor(Math.random() * ideas.length)];
+                    userMemory.lastTopic = 'досуг';
+                } else if (/как дела|как ты|что нового|как сам|как настроение/.test(q)) {
+                    const opts = [
+                        'У меня всё супер, настроение отличное! А у тебя как дела?',
+                        'Всё классно, готов поболтать на любую тему. Что нового у тебя?',
+                        'Нормально так, на чилле! Как сам себя чувствуешь?'
+                    ];
+                    replyText = opts[Math.floor(Math.random() * opts.length)];
+                } else if (/устал|грустно|тяжело|поддержи|плохо|стресс|одиноко|депресс|выгорел/.test(q)) {
+                    const opts = [
+                        'Понимаю тебя. Иногда реально нужно просто выдохнуть и дать себе отдохнуть. Хочешь просто поболтать, чтобы отвлечься?',
+                        'Мне жаль, что так вышло. Завари себе что-нибудь тёплое, не требуй от себя невозможного сегодня. Я рядом, если хочешь выговориться.',
+                        'Бывает такое, и это абсолютно нормально. Сделай маленькую паузу для себя — ты это заслужил!'
+                    ];
+                    replyText = opts[Math.floor(Math.random() * opts.length)];
+                    userMemory.lastTopic = 'поддержка';
+                } else if (/анекдот|шутк|посмейся|рассмеши/.test(q)) {
+                    const jokes = [
+                        'Программист ставит на тумбочку два стакана: один с водой — на случай, если захочет пить, и один пустой — на случай, если не захочет.',
+                        '— Доктор, я всё время забываю, что хотел сказать.\n— И давно это у вас?\n— Что давно?',
+                        'Самый сложный выбор в жизни: лечь спать вовремя или ещё 5 минут почитать телефон... и внезапно увидеть рассвет.'
+                    ];
+                    replyText = jokes[Math.floor(Math.random() * jokes.length)];
+                } else if (/факт|интересн|удиви|расскажи/.test(q)) {
+                    const facts = [
+                        'Знаешь ли ты, что сердце синего кита такое большое, что по его артериям мог бы проплыть человек?',
+                        'На Венере один день длится дольше, чем целый год — она очень медленно вращается вокруг своей оси.',
+                        'Осьминоги имеют три сердца и голубую кровь. А когда они плывут, одно из сердец вообще останавливается!',
+                        'Акулы появились на Земле раньше, чем деревья — примерно на 50 миллионов лет!'
+                    ];
+                    replyText = facts[Math.floor(Math.random() * facts.length)];
+                } else if (/новост|обсуд/.test(q)) {
+                    replyText = 'Звучит интригующе! Как думаешь, это реально оправдает ожидания или всё-таки будет слишком много шума вокруг?';
+                } else if (/спасибо|благодарю|круто|класс|молодец|супер|отлично/.test(q)) {
+                    replyText = 'Всегда пожалуйста! Рад быть на связи. Если захочешь ещё поболтать — просто пиши или жми «Голос».';
+                } else if (/пока|до встречи|спокойной ночи|увидимся/.test(q)) {
+                    replyText = 'До связи! Отличного тебе отдыха и классного настроения ✨';
+                } else if (raw.endsWith('?')) {
+                    const topic = raw.replace(/\?+$/, '').slice(0, 45);
+                    replyText = `Хороший вопрос про «${topic}». Если смотреть с разных сторон, тут многое зависит от контекста и цели. А ты сам к какому варианту склоняешься?`;
+                } else {
+                    const snippet = raw.length > 50 ? raw.slice(0, 50) + '…' : raw;
+                    const fallback = [
+                        `Понял тебя насчёт «${snippet}». Расскажи чуть подробнее, что ты об этом думаешь?`,
+                        `О, «${snippet}» — звучит интересно! И как тебе самому эта ситуация?`,
+                        `Слышу тебя! Про «${snippet}» правда есть о чём поразмышлять. Что будешь делать дальше?`
+                    ];
+                    replyText = fallback[Math.floor(Math.random() * fallback.length)];
+                }
+            }
+
+            const replyTime = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            chatHistory.push({ role: "model", text: replyText, time: replyTime });
+            saveAppState();
+            return { text: replyText, sources: [], time: replyTime };
+        }
+
+        function sendQuickPrompt(text) {
+            const input = document.getElementById('user-input');
+            if (!input) return;
+            input.value = text;
+            handleChatSubmit(new Event('submit'));
+        }
+
+        async function handleChatSubmit(e) {
+            if (e) e.preventDefault();
+            const input = document.getElementById('user-input');
+            const sendBtn = document.getElementById('send-btn');
+            if (!input) return;
+
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+            appendMessage('user', text);
+            scrollToBottom();
+
+            if (sendBtn) sendBtn.disabled = true;
+            const typingId = appendTypingIndicator();
+
+            try {
+                const reply = await askLocalCompanion(text, false);
+                removeElement(typingId);
+                appendMessage('ai', reply.text, reply.sources, reply.time);
+                scrollToBottom();
+            } catch (err) {
+                removeElement(typingId);
+                appendMessage('ai', 'Ой, что-то пошло не так. Попробуй написать ещё раз!');
+                scrollToBottom();
+            } finally {
+                if (sendBtn) sendBtn.disabled = false;
+            }
+        }
+
+        // Отрисовка сообщения в чате
+        function appendMessage(role, text, sources = [], customTime = '') {
+            const chat = document.getElementById('chat-messages');
+            if (!chat) return;
+            const time = customTime || new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex flex-col ${role === 'user' ? 'items-end' : 'items-start'} gap-1`;
+
+            let movieCardsHtml = '';
+            let cleanDisplayText = text;
+
+            if (role === 'ai') {
+                const cardRegex = /\[MOVIE_CARD\]([\s\S]*?)\[\/MOVIE_CARD\]/g;
+                const matches = [...text.matchAll(cardRegex)];
+                if (matches.length > 0) {
+                    cleanDisplayText = text.replace(cardRegex, '').trim();
+                    movieCardsHtml = matches.map(m => {
+                        const block = m[1];
+                        const getField = (name) => {
+                            const match = block.match(new RegExp(`${name}:\\s*(.+)`));
+                            return match ? match[1].trim() : '';
+                        };
+                        const title = getField('title') || 'Фильм';
+                        const year = getField('year') || '';
+                        const rating = getField('rating') || '';
+                        const type = getField('type') || 'Кино';
+                        const desc = getField('desc') || '';
+
+                        const qWatch = encodeURIComponent(`${title} ${year} смотреть онлайн`);
+                        const qTrailer = encodeURIComponent(`${title} ${year} трейлер`);
+
+                        return `
+                            <div class="mt-3 bg-[#141418] border border-cz-border rounded-2xl overflow-hidden shadow-lg">
+                                <div class="p-3.5 bg-gradient-to-br from-[#2B2040] to-[#1A1A22] border-b border-white/5 flex items-start justify-between gap-3">
+                                    <div>
+                                        <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-purple-500/25 text-purple-300 mb-1.5">${type}${year ? ' • ' + year : ''}</span>
+                                        <h4 class="font-bold text-white text-[16px] leading-snug">${title}</h4>
+                                    </div>
+                                    ${rating ? `<div class="shrink-0 bg-purple-400/15 border border-purple-400/30 text-purple-200 font-mono text-xs font-bold px-2 py-1 rounded-lg">★ ${rating}</div>` : ''}
+                                </div>
+                                ${desc ? `<p class="px-3.5 pt-2.5 text-xs text-zinc-300 leading-relaxed">${desc}</p>` : ''}
+                                <div class="p-3 flex items-center gap-2">
+                                    <a href="https://www.google.com/search?q=${qWatch}" target="_blank" rel="noopener noreferrer"
+                                       class="flex-1 bg-cz-accent hover:bg-purple-500 text-white font-semibold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition active:scale-95">
+                                        <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                                        <span>Смотреть</span>
+                                    </a>
+                                    <a href="https://www.youtube.com/results?search_query=${qTrailer}" target="_blank" rel="noopener noreferrer"
+                                       class="flex-1 bg-cz-cardHover hover:bg-white/10 text-white border border-white/10 font-medium text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition active:scale-95">
+                                        <i data-lucide="tv" class="w-3.5 h-3.5"></i>
+                                        <span>Трейлер</span>
+                                    </a>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            const formattedText = cleanDisplayText
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
+                .replace(/\n/g, '<br>');
+
+            const speakTextPayload = (cleanDisplayText || text).replace(/\[MOVIE_CARD\][\s\S]*?\[\/MOVIE_CARD\]/g, '');
+            const speakBtn = role === 'ai'
+                ? `<button onclick="speakText(${JSON.stringify(speakTextPayload).replace(/"/g, '&quot;')})" class="mt-2.5 inline-flex items-center gap-1.5 text-[11px] text-zinc-400 hover:text-cz-accentLight transition">
+                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                        <span>Озвучить</span>
+                   </button>`
+                : '';
+
+            const bubbleClass = role === 'user'
+                ? 'bg-cz-accent text-white rounded-3xl rounded-tr-md font-medium shadow-purple-900/20'
+                : 'bg-cz-card border border-cz-border text-zinc-100 rounded-3xl rounded-tl-md';
+
+            wrapper.innerHTML = `
+                <div class="${bubbleClass} px-4 py-3 max-w-[90%] text-[15px] leading-relaxed shadow-md">
+                    ${formattedText ? `<div>${formattedText}</div>` : ''}
+                    ${movieCardsHtml}
+                    ${speakBtn}
+                </div>
+                <span class="text-[10px] text-zinc-500 px-2">${time}</span>
+            `;
+
+            chat.appendChild(wrapper);
+            lucide.createIcons();
+            scrollToBottom();
+        }
+
+        function appendTypingIndicator() {
+            const chat = document.getElementById('chat-messages');
+            const id = 'typing-' + Date.now();
+            const el = document.createElement('div');
+            el.id = id;
+            el.className = 'flex items-start';
+            el.innerHTML = `
+                <div class="bg-cz-card border border-cz-border rounded-3xl rounded-tl-md px-4 py-3 flex items-center gap-1.5 h-10">
+                    <span class="w-1 bg-cz-accentLight rounded-full wave-bar"></span>
+                    <span class="w-1 bg-cz-accentLight rounded-full wave-bar"></span>
+                    <span class="w-1 bg-cz-accentLight rounded-full wave-bar"></span>
+                    <span class="w-1 bg-cz-accentLight rounded-full wave-bar"></span>
+                </div>
+            `;
+            chat.appendChild(el);
+            scrollToBottom();
+            return id;
+        }
+
+        function removeElement(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        // ==========================================
+        // ЖИВОЙ ГОЛОСОВОЙ РАЗГОВОР (Speech + TTS)
+        // ==========================================
+        function handleMainVoiceButton() {
+            if (orbState === 'speaking') {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+                if (isVoiceActive) {
+                    updateVoiceUI('listening');
+                    try { recognition.start(); } catch (e) {}
+                } else {
+                    updateVoiceUI('idle');
+                }
+                return;
+            }
+            toggleVoiceConversation();
+        }
+
+        function toggleVoiceConversation() {
+            if (isVoiceActive) {
+                stopVoiceConversation();
+            } else {
+                startVoiceConversation();
+            }
+        }
+
+        function startVoiceConversation() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('Ваш браузер не поддерживает распознавание речи. Попробуйте Chrome.');
+                return;
+            }
+
+            isVoiceActive = true;
+            startCallTimer();
+            updateVoiceUI('listening');
+
+            recognition = new SpeechRecognition();
+            recognition.lang = 'ru-RU';
+            recognition.interimResults = false;
+            recognition.continuous = false;
+
+            recognition.onresult = async (event) => {
+                const spokenText = event.results[0][0].transcript;
+                const statusEl = document.getElementById('voice-status-text');
+                if (statusEl) statusEl.textContent = `Вы: «${spokenText}»`;
+
+                // Синхронизируем с лентой чата
+                appendMessage('user', spokenText);
+                updateVoiceUI('thinking');
+
+                try {
+                    const reply = await askLocalCompanion(spokenText, true);
+                    const cleanForSpeech = reply.text.replace(/\[MOVIE_CARD\][\s\S]*?\[\/MOVIE_CARD\]/g, 'Я отправил тебе карточку в чат!');
+                    if (statusEl) statusEl.textContent = `AI: «${cleanForSpeech}»`;
+
+                    // Дублируем ответ в текстовый чат
+                    appendMessage('ai', reply.text, reply.sources, reply.time);
+
+                    updateVoiceUI('speaking');
+                    await speakText(cleanForSpeech, () => {
+                        if (isVoiceActive) {
+                            updateVoiceUI('listening');
+                            try { recognition.start(); } catch (e) {}
+                        }
+                    });
+                } catch (err) {
+                    updateVoiceUI('idle');
+                    showToast('Ошибка при ответе ИИ');
+                }
+            };
+
+            recognition.onerror = (event) => {
+                if (!isVoiceActive) return;
+                if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                    showToast('Доступ к микрофону запрещён');
+                    stopVoiceConversation();
+                } else if (event.error === 'no-speech') {
+                    const statusEl = document.getElementById('voice-status-text');
+                    if (statusEl) statusEl.textContent = 'Не расслышал, попробуй ещё раз';
+                } else {
+                    showToast('Ошибка микрофона: ' + event.error);
+                    stopVoiceConversation();
+                }
+            };
+
+            recognition.onend = () => {
+                if (isVoiceActive && orbState === 'listening') {
+                    try { recognition.start(); } catch (e) {}
+                }
+            };
+
+            try {
+                recognition.start();
+            } catch (e) {
+                showToast('Не удалось запустить микрофон');
+                stopVoiceConversation();
+            }
+        }
+
+        // Озвучка с реальным подбором русского голоса браузера
+        async function speakText(text, onEndCallback = null) {
+            const cleanText = text.replace(/\*\*/g, '').replace(/[*_#`]/g, '');
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(cleanText);
+                utter.lang = 'ru-RU';
+
+                const preset = voicePresets[currentPresetIndex];
+                const ruVoices = availableVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ru'));
+
+                if (ruVoices.length > 0) {
+                    let chosen = ruVoices[0];
+                    if (preset.gender === 'male') {
+                        chosen = ruVoices.find(v => /pavel|dmitry|yuri|aleksandr|male|муж/i.test(v.name)) || ruVoices[0];
+                        utter.pitch = 0.88;
+                        utter.rate = 0.98;
+                    } else if (preset.gender === 'energetic') {
+                        chosen = ruVoices.find(v => /irina|milena|elena|katya|svetlana|female/i.test(v.name)) || ruVoices[ruVoices.length - 1];
+                        utter.pitch = 1.08;
+                        utter.rate = 1.12;
+                    } else {
+                        chosen = ruVoices.find(v => /irina|milena|anna|olga|elena|female/i.test(v.name)) || ruVoices[0];
+                        utter.pitch = 1.03;
+                        utter.rate = 1.0;
+                    }
+                    utter.voice = chosen;
+                } else {
+                    if (preset.gender === 'male') utter.pitch = 0.85;
+                    else if (preset.gender === 'energetic') utter.rate = 1.12;
+                    else utter.pitch = 1.05;
+                }
+
+                utter.onend = () => { if (onEndCallback) onEndCallback(); };
+                utter.onerror = () => { if (onEndCallback) onEndCallback(); };
+                window.speechSynthesis.speak(utter);
+                return;
+            }
+            if (onEndCallback) onEndCallback();
+        }
+
+        function stopVoiceConversation() {
+            isVoiceActive = false;
+            stopCallTimer();
+            if (recognition) {
+                try { recognition.stop(); } catch (e) {}
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            updateVoiceUI('idle');
+        }
+
+        function stopVoiceAndChat() {
+            stopVoiceConversation();
+            switchTab('chat');
+        }
+
+        function updateVoiceUI(state) {
+            orbState = state;
+            const status = document.getElementById('voice-status-text');
+            const btnMain = document.getElementById('btn-voice-main');
+            const btnMic = document.getElementById('btn-mic-toggle');
+            const pulseRing = document.getElementById('voice-pulse-ring');
+
+            if (state === 'listening') {
+                if (status) status.textContent = 'Слушаю тебя...';
+                if (btnMain) btnMain.textContent = 'Говорите...';
+                if (pulseRing) pulseRing.classList.remove('hidden');
+                if (btnMic) {
+                    btnMic.innerHTML = '<i data-lucide="mic" class="w-5 h-5 text-white"></i>';
+                    btnMic.className = 'w-14 h-14 rounded-full bg-purple-600 hover:bg-purple-500 border border-purple-400/50 text-white flex items-center justify-center transition active:scale-95 shrink-0';
+                }
+            } else if (state === 'thinking') {
+                if (status) status.textContent = 'Думаю...';
+                if (btnMain) btnMain.textContent = 'Подбираю ответ...';
+                if (pulseRing) pulseRing.classList.add('hidden');
+            } else if (state === 'speaking') {
+                if (status) status.textContent = 'Отвечаю голосом...';
+                if (btnMain) btnMain.textContent = 'Остановить речь';
+                if (pulseRing) pulseRing.classList.remove('hidden');
+            } else {
+                if (status) status.textContent = '';
+                if (btnMain) btnMain.textContent = 'Начать разговор';
+                if (pulseRing) pulseRing.classList.add('hidden');
+                if (btnMic) {
+                    btnMic.innerHTML = '<i data-lucide="mic-off" class="w-5 h-5"></i>';
+                    btnMic.className = 'w-14 h-14 rounded-full bg-[#1C1C20] hover:bg-[#2A2A30] border border-white/10 text-zinc-300 flex items-center justify-center transition active:scale-95 shrink-0';
+                }
+            }
+            lucide.createIcons();
+        }
+
+        // Таймер звонка
+        function startCallTimer() {
+            callSeconds = 0;
+            const timerEl = document.getElementById('call-timer');
+            if (!timerEl) return;
+            timerEl.textContent = '00:00';
+            clearInterval(callTimerInterval);
+            callTimerInterval = setInterval(() => {
+                callSeconds++;
+                const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+                const s = String(callSeconds % 60).padStart(2, '0');
+                timerEl.textContent = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function stopCallTimer() {
+            clearInterval(callTimerInterval);
+            const timerEl = document.getElementById('call-timer');
+            if (timerEl) timerEl.textContent = '00:00';
+        }
+
+        // Запуск приложения
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAppState();
+            initVoiceSwipeGestures();
+            switchTab('feed');
+        });
+    </script>
+</body>
+</html>
