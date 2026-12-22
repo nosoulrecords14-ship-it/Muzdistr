@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#141418">
+    <title>Chill Zone AI — Фильмы, Виджеты и Чат</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cz: {
+                            bg: '#141418',
+                            card: '#1D1D24',
+                            cardHover: '#25252E',
+                            border: '#2C2C36',
+                            pink: '#FF5C8A',
+                            peach: '#FCECEB',
+                            accent: '#A855F7',
+                            accentLight: '#C084FC',
+                            yellow: '#E8F255',
+                            purple: '#5B3999'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Жёсткая фиксация html и body для всех браузеров и устройств */
+        html, body {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            height: 100vh;
+            height: 100svh;
+            height: 100dvh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            overscroll-behavior: none;
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2C2C36;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3F3F4E;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .smooth-scroll {
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+            overscroll-behavior-y: contain;
+        }
+
+        /* Анимация звуковых волн индикатора печати */
+        @keyframes sound-wave {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
+        .wave-bar {
+            animation: sound-wave 0.9s ease-in-out infinite;
+        }
+        .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+
+        /* Стеклянный эффект */
+        .glass-nav {
+            background: rgba(24, 24, 30, 0.30);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 10px 32px rgba(0, 0, 0, 0.32);
+        }
+
+        /* Кроссбраузерная высота экрана с жёстким якорем */
+        .app-shell {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            height: 100vh;
+            height: 100svh;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
+        /* Адаптивные Safe Area отступы (iOS, Android, Desktop) */
+        .pt-safe {
+            padding-top: calc(3.75rem + env(safe-area-inset-top, 0px));
+        }
+        .pb-safe-content {
+            padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+        }
+        .pb-safe-chat {
+            padding-bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px));
+        }
+        .pb-safe-chat-input {
+            bottom: 4rem;
+        }
+        .pb-safe-nav {
+            bottom: 0;
+        }
+
+        /* Адаптация для широких экранов и ПК */
+        @media (min-width: 768px) {
+            .pt-safe {
+                padding-top: 2.5rem;
+            }
+            .pb-safe-nav {
+                bottom: 0.75rem;
+            }
+            .pb-safe-chat-input {
+                bottom: 5rem;
+            }
+            .pb-safe-content {
+                padding-bottom: 5.5rem;
+            }
+            .pb-safe-chat {
+                padding-bottom: 9.25rem;
+            }
+        }
+
+        /* Компактные отступы для горизонтальной ориентации на смартфонах */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .pt-safe {
+                padding-top: calc(1.25rem + env(safe-area-inset-top, 0px));
+            }
+            .pb-safe-nav {
+                bottom: 0.35rem;
+            }
+            .pb-safe-chat-input {
+                bottom: 4.25rem;
+            }
+        }
+
+        /* Предотвращение авто-зума на iOS при фокусе на input */
+        input, textarea, select {
+            font-size: 16px !important;
+            touch-action: manipulation;
+        }
+        @media (min-width: 768px) {
+            input, textarea, select {
+                font-size: 15px !important;
+            }
+        }
+
+        /* Мягкий градиентный блюр сверху */
+        .edge-blur-top {
+            background: linear-gradient(to bottom, rgba(20, 20, 24, 0.72) 0%, rgba(20, 20, 24, 0) 100%);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            -webkit-mask-image: linear-gradient(to bottom, black 25%, transparent 100%);
+            mask-image: linear-gradient(to bottom, black 25%, transparent 100%);
+        }
+
+        /* Премиальные карточки виджетов фильмов */
+        .movie-widget-card {
+            position: relative;
+            background: linear-gradient(165deg, rgba(35, 31, 49, 0.96) 0%, rgba(24, 24, 31, 0.98) 55%, rgba(19, 19, 25, 1) 100%);
+            border: 1px solid rgba(192, 132, 252, 0.1);
+            box-shadow: 0 14px 34px -20px rgba(0, 0, 0, 0.8);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .movie-widget-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(192, 132, 252, 0.24);
+            box-shadow: 0 18px 42px -20px rgba(168, 85, 247, 0.2);
+        }
+        .movie-widget-card--featured {
+            border-color: rgba(168, 85, 247, 0.28);
+            box-shadow: 0 18px 44px -20px rgba(168, 85, 247, 0.22);
+        }
+    </style>
+</head>
+<body class="bg-cz-bg text-white font-sans antialiased overflow-hidden selection:bg-cz-accent selection:text-white">
+
+    <!-- Основной контейнер приложения на весь экран (жёстко зафиксирован) -->
+    <div id="app-shell" class="app-shell bg-cz-bg flex flex-col border-0">
+
+        <!-- Верхний мягкий блюр -->
+        <div class="edge-blur-top pointer-events-none fixed top-0 left-0 right-0 h-16 z-20"></div>
+
+        <!-- ВЕРХНИЙ КОНТЕНТ (Единственная прокручиваемая область) -->
+        <div id="view-container" class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden smooth-scroll">
+
+            <!-- 1. ВКЛАДКА: ЛЕНТА НОВОСТЕЙ -->
+            <div id="tab-feed" class="flex flex-col w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-safe pb-safe-content">
+                <!-- Строка поиска по ленте (открывается при необходимости) -->
+                <div id="feed-search-bar" class="hidden mb-4 max-w-2xl mx-auto w-full">
+                    <div class="flex items-center gap-2 bg-cz-card border border-cz-accent/40 rounded-2xl px-3.5 py-2.5 shadow-lg">
+                        <i data-lucide="search" class="w-4 h-4 text-cz-accentLight shrink-0"></i>
+                        <input id="feed-search-input" type="search" inputmode="search" placeholder="Поиск по ленте..."
+                            oninput="handleFeedSearch(this.value)"
+                            class="flex-1 bg-transparent text-white placeholder-zinc-400 focus:outline-none">
+                        <button type="button" onclick="clearFeedSearch()" class="text-zinc-400 hover:text-white transition p-1" title="Очистить поиск">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Компактный фильтр категорий + Сохранённые -->
+                <div class="flex items-center sm:justify-center gap-2 overflow-x-auto pb-2 mb-4 no-scrollbar smooth-scroll">
+                    <button type="button" onclick="setFeedCategory('all')" data-cat="all" class="feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cz-accent text-white transition">
+                        Все
+                    </button>
+                    <button type="button" onclick="toggleFeedSmartSort()" id="btn-smart-sort"
+                        class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cz-card text-cz-accentLight border border-cz-accent/40 hover:bg-cz-accent/15 transition flex items-center gap-1"
+                        title="Сортировать по вашим интересам">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span>Для тебя</span>
+                    </button>
+                    <button type="button" onclick="setFeedCategory('saved')" data-cat="saved" class="feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cz-card text-zinc-300 border border-cz-border hover:text-white transition flex items-center gap-1">
+                        <span>Сохранённые</span>
+                        <span id="saved-count-badge" class="hidden bg-cz-accent text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
+                    </button>
+                    <button type="button" onclick="setFeedCategory('Фильм')" data-cat="Фильм" class="feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cz-card text-zinc-300 border border-cz-border hover:text-white transition">
+                        Фильмы
+                    </button>
+                    <button type="button" onclick="setFeedCategory('Сериал')" data-cat="Сериал" class="feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cz-card text-zinc-300 border border-cz-border hover:text-white transition">
+                        Сериалы
+                    </button>
+                    <button type="button" onclick="setFeedCategory('Мультфильм')" data-cat="Мультфильм" class="feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cz-card text-zinc-300 border border-cz-border hover:text-white transition">
+                        Мультфильмы
+                    </button>
+                    <button type="button" id="btn-refresh-feed" onclick="loadMovieNews(true)"
+                        class="shrink-0 w-8 h-8 rounded-full bg-cz-card hover:bg-cz-cardHover border border-cz-border flex items-center justify-center text-zinc-300 hover:text-cz-accentLight transition active:scale-95"
+                        title="Обновить ленту">
+                        <i id="refresh-feed-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <!-- Список карточек новостей -->
+                <div id="feed-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Карточки подгружаются динамически -->
+                </div>
+            </div>
+
+            <!-- 2. ВКЛАДКА: ЧАТ -->
+            <div id="tab-chat" class="hidden flex-col min-h-full w-full max-w-3xl mx-auto">
+                <div id="chat-messages" class="flex-1 px-4 sm:px-6 pt-safe pb-safe-chat space-y-4">
+                    <!-- Приветственная карточка и сохранённые сообщения рендерятся через JS -->
+                </div>
+            </div>
+
+            <!-- 3. ВКЛАДКА: ВИДЖЕТЫ ФИЛЬМОВ -->
+            <div id="tab-widgets" class="hidden flex-col w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-safe pb-safe-content">
+                <!-- Строка фильтрации виджетов -->
+                <div class="flex items-center gap-2.5 bg-cz-card/90 border border-cz-border rounded-2xl px-4 py-2.5 mb-5 shadow-lg">
+                    <i data-lucide="film" class="w-4 h-4 text-cz-accentLight shrink-0"></i>
+                    <input id="widget-filter-input" type="search" placeholder="Фильтр фильмов в виджетах..."
+                        oninput="handleWidgetFilter(this.value)"
+                        class="flex-1 bg-transparent text-sm text-white placeholder-zinc-400 focus:outline-none">
+                    <span id="widgets-count-label" class="text-xs font-mono text-zinc-300 bg-white/5 px-2.5 py-1 rounded-lg shrink-0">0</span>
+                </div>
+
+                <!-- Контейнер виджетов (новые всегда первые, два в ряд на экранах >= sm) -->
+                <div id="widgets-list" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <!-- Виджеты рендерятся через JS -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ПОЛЕ ВВОДА СООБЩЕНИЯ (Показывается только во вкладке Чата) -->
+        <div id="chat-input-bar" class="hidden fixed pb-safe-chat-input left-1/2 -translate-x-1/2 w-full max-w-3xl px-4 sm:px-6 z-30">
+            <form onsubmit="handleChatSubmit(event)" class="glass-nav rounded-full p-1.5 pl-4 flex items-center gap-2">
+                <input id="user-input" type="text" placeholder="Напиши сообщение..." autocomplete="off" enterkeyhint="send"
+                    class="flex-1 min-w-0 bg-transparent text-white placeholder-zinc-400 focus:outline-none">
+                <button type="button" onclick="switchTab('widgets')" title="Открыть виджеты фильмов"
+                    class="w-9 h-9 rounded-full bg-cz-cardHover hover:bg-cz-accent hover:text-white text-zinc-300 flex items-center justify-center transition shrink-0">
+                    <i data-lucide="clapperboard" class="w-4 h-4"></i>
+                </button>
+                <button type="submit" id="send-btn"
+                    class="w-9 h-9 rounded-full bg-cz-accent hover:bg-purple-500 text-white flex items-center justify-center transition shrink-0 active:scale-90">
+                    <i data-lucide="arrow-up" class="w-5 h-5 stroke-[2.5]"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- НИЖНЯЯ ПЛАВАЮЩАЯ НАВИГАЦИЯ -->
+        <div id="bottom-nav-bar" class="fixed pb-safe-nav left-1/2 -translate-x-1/2 w-full max-w-md px-3 z-40 flex items-center gap-2.5">
+            <nav class="glass-nav flex-1 rounded-full px-2 py-1.5 flex items-center justify-around">
+                <button type="button" onclick="switchTab('feed')" id="nav-feed" class="nav-item flex flex-col items-center justify-center py-1.5 px-3 rounded-full transition bg-white/10 text-cz-accentLight">
+                    <i data-lucide="newspaper" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium mt-0.5">Лента</span>
+                </button>
+
+                <!-- Вкладка «Фильмы» (виджеты) -->
+                <button type="button" onclick="switchTab('widgets')" id="nav-widgets" class="nav-item flex flex-col items-center justify-center py-1.5 px-3 rounded-full transition text-zinc-400 hover:text-white">
+                    <i data-lucide="clapperboard" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium mt-0.5">Фильмы</span>
+                </button>
+
+                <button type="button" onclick="switchTab('chat')" id="nav-chat" class="nav-item relative flex flex-col items-center justify-center py-1.5 px-4 rounded-full transition text-zinc-400 hover:text-white">
+                    <i data-lucide="message-circle" class="w-5 h-5 fill-current"></i>
+                    <span class="text-[10px] font-medium mt-0.5">Чаты</span>
+                    <span id="chat-badge" class="absolute -top-0.5 right-1.5 bg-purple-600 text-white text-[9px] font-bold px-1.5 py-0.2 rounded-full min-w-[16px] text-center border border-[#18181E]">1</span>
+                </button>
+            </nav>
+
+            <!-- Панель поиска переходит на вкладку виджетов с фильмами -->
+            <button type="button" onclick="openMoviesWidgetsFromSearch()" title="Перейти к виджетам фильмов" class="glass-nav w-14 h-14 rounded-full flex items-center justify-center text-white hover:text-cz-accentLight transition active:scale-95 shrink-0">
+                <i data-lucide="search" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Кастомный Toast для уведомлений -->
+    <div id="toast" class="fixed top-10 left-1/2 -translate-x-1/2 z-[60] bg-cz-card border border-cz-accent/40 text-white text-sm px-4 py-2.5 rounded-2xl shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2 max-w-[90vw]">
+        <i data-lucide="info" class="w-4 h-4 text-cz-accentLight shrink-0"></i>
+        <span id="toast-text" class="truncate"></span>
+    </div>
+
+    <script>
+        // Безопасная инициализация иконок Lucide
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                try {
+                    window.lucide.createIcons();
+                } catch (e) {
+                    console.warn('Lucide error:', e);
+                }
+            }
+        }
+
+        // Защита от скролла и уплывания вверх всей страницы (не обрезаем высоту через visualViewport)
+        function syncViewportHeight() {
+            if (window.scrollY !== 0 || window.scrollX !== 0) {
+                window.scrollTo(0, 0);
+            }
+        }
+
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', syncViewportHeight);
+            window.visualViewport.addEventListener('scroll', syncViewportHeight);
+        }
+        window.addEventListener('resize', syncViewportHeight);
+        window.addEventListener('scroll', () => {
+            if (window.scrollY !== 0 || window.scrollX !== 0) {
+                window.scrollTo(0, 0);
+            }
+        }, { passive: true });
+
+        // Запрет жестов приближения (pinch-to-zoom) на iOS Safari
+        document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+        document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+        document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
+
+        // Ключи для localStorage (обновлённая версия под новые виджеты по умолчанию)
+        const STORAGE_KEYS = {
+            chat: 'cz_chat_history_v3',
+            memory: 'cz_user_memory_v3',
+            savedNews: 'cz_saved_news_v3',
+            feedItems: 'cz_feed_items_v3',
+            movieWidgets: 'cz_movie_widgets_v3'
+        };
+
+        // Виджеты по умолчанию: новые добавленные всегда идут первыми
+        const DEFAULT_WIDGETS = [
+            {
+                id: 'vk-intouchables-2011',
+                title: '1+1 2011',
+                src: 'https://vk.ru/video_ext.php?oid=-233305175&id=456243391',
+                source: 'Фильм',
+                addedAt: 'Новый'
+            },
+            {
+                id: 'vk-john-wick-2014',
+                title: 'Джон Уик 2014',
+                src: 'https://vk.ru/video_ext.php?oid=-236909160&id=456239288',
+                source: 'Фильм',
+                addedAt: 'Новый'
+            },
+            {
+                id: 'vk-inception-2010',
+                title: 'Начало 2010',
+                src: 'https://vk.ru/video_ext.php?oid=-114653103&id=456240638',
+                source: 'Фильм',
+                addedAt: 'Новый'
+            },
+            {
+                id: 'vk-bad-boys-2-2003',
+                title: 'Плохие парни II 2003',
+                src: 'https://vk.ru/video_ext.php?oid=-220018529&id=456249151',
+                source: 'Фильм',
+                addedAt: 'Новый'
+            },
+            {
+                id: 'vk-bad-boys-1995',
+                title: 'Плохие парни 1995',
+                src: 'https://vk.ru/video_ext.php?oid=-231760708&id=456239549',
+                source: 'Фильм',
+                addedAt: 'Новый'
+            },
+            {
+                id: 'vk-apocalypse-z-2024',
+                title: 'Апокалипсис Z: начало конца 2024',
+                src: 'https://vk.ru/video_ext.php?oid=-239518783&id=456239190',
+                source: 'Фильм',
+                addedAt: 'Новый'
+            },
+            {
+                id: 'vk-armageddon-2026',
+                title: 'Армагеддон 2026',
+                src: 'https://vk.ru/video_ext.php?oid=-195334327&id=456241238',
+                source: 'Фильм',
+                addedAt: 'Закреплён'
+            },
+            {
+                id: 'vk-default-1',
+                title: 'Типа копы 2014',
+                src: 'https://vk.ru/video_ext.php?oid=-227267093&id=456240236',
+                source: 'Фильм',
+                addedAt: 'Закреплён'
+            }
+        ];
+
+        // Состояние приложения
+        let chatHistory = [];
+        let userMemory = { name: '', lastTopic: '', genres: {}, shownMovies: [], mood: '' };
+        let savedNewsTitles = [];
+        let feedSearchQuery = '';
+        let widgetFilterQuery = '';
+        let movieWidgets = [...DEFAULT_WIDGETS];
+
+        // Переменные ленты
+        let feedLoadedOnce = false;
+        let isFeedLoading = false;
+        let currentFeedCategory = 'all';
+        let smartFeedSort = true;
+        let feedItems = [];
+        let seenNewsTitles = [];
+
+        // Загрузка данных из localStorage
+        function loadAppState() {
+            try {
+                const savedChat = localStorage.getItem(STORAGE_KEYS.chat);
+                if (savedChat) chatHistory = JSON.parse(savedChat);
+
+                const savedMem = localStorage.getItem(STORAGE_KEYS.memory);
+                if (savedMem) {
+                    const parsedMem = JSON.parse(savedMem);
+                    userMemory = {
+                        name: parsedMem.name || '',
+                        lastTopic: parsedMem.lastTopic || '',
+                        genres: parsedMem.genres || {},
+                        shownMovies: Array.isArray(parsedMem.shownMovies) ? parsedMem.shownMovies : [],
+                        mood: parsedMem.mood || ''
+                    };
+                }
+
+                const savedBookmarks = localStorage.getItem(STORAGE_KEYS.savedNews);
+                if (savedBookmarks) savedNewsTitles = JSON.parse(savedBookmarks);
+
+                const savedFeed = localStorage.getItem(STORAGE_KEYS.feedItems);
+                if (savedFeed) {
+                    const parsed = JSON.parse(savedFeed);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        feedItems = parsed;
+                        feedLoadedOnce = true;
+                    }
+                }
+
+                const savedWidgets = localStorage.getItem(STORAGE_KEYS.movieWidgets);
+                if (savedWidgets) {
+                    const parsedWidgets = JSON.parse(savedWidgets);
+                    if (Array.isArray(parsedWidgets) && parsedWidgets.length > 0) {
+                        // Защищаем базовые виджеты от удаления даже при старом localStorage
+                        const mergedById = new Map();
+                        [...parsedWidgets, ...DEFAULT_WIDGETS].forEach(w => {
+                            if (w && w.id && !mergedById.has(w.id)) mergedById.set(w.id, w);
+                        });
+                        movieWidgets = Array.from(mergedById.values());
+                    }
+                }
+            } catch (e) {
+                console.warn('Не удалось загрузить состояние:', e);
+            }
+            updateSavedBadge();
+            renderChatFromHistory();
+            renderMovieWidgets();
+        }
+
+        function saveAppState() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.chat, JSON.stringify(chatHistory));
+                localStorage.setItem(STORAGE_KEYS.memory, JSON.stringify(userMemory));
+                localStorage.setItem(STORAGE_KEYS.savedNews, JSON.stringify(savedNewsTitles));
+                localStorage.setItem(STORAGE_KEYS.feedItems, JSON.stringify(feedItems));
+                localStorage.setItem(STORAGE_KEYS.movieWidgets, JSON.stringify(movieWidgets));
+            } catch (e) {
+                console.warn('Не удалось сохранить состояние:', e);
+            }
+        }
+
+        // Показать уведомление вместо alert()
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const textEl = document.getElementById('toast-text');
+            if (!toast || !textEl) return;
+            textEl.textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 3200);
+        }
+
+        // Переключение вкладок
+        function switchTab(tab) {
+            const views = {
+                feed: document.getElementById('tab-feed'),
+                chat: document.getElementById('tab-chat'),
+                widgets: document.getElementById('tab-widgets')
+            };
+            const navs = {
+                feed: document.getElementById('nav-feed'),
+                chat: document.getElementById('nav-chat'),
+                widgets: document.getElementById('nav-widgets')
+            };
+
+            Object.keys(views).forEach(k => {
+                if (views[k]) {
+                    views[k].classList.add('hidden');
+                    views[k].classList.remove('flex');
+                }
+                if (navs[k]) {
+                    navs[k].classList.remove('bg-white/10', 'text-cz-accentLight', 'text-white');
+                    navs[k].classList.add('text-zinc-400');
+                }
+            });
+
+            if (views[tab]) {
+                views[tab].classList.remove('hidden');
+                views[tab].classList.add('flex');
+            }
+
+            if (tab === 'chat') {
+                if (navs.chat) {
+                    navs.chat.classList.add('bg-white/10', 'text-cz-accentLight');
+                    navs.chat.classList.remove('text-zinc-400');
+                }
+                document.getElementById('chat-input-bar')?.classList.remove('hidden');
+                document.getElementById('bottom-nav-bar')?.classList.remove('hidden');
+                document.getElementById('chat-badge')?.classList.add('hidden');
+                scrollToBottom();
+            } else if (tab === 'widgets') {
+                if (navs.widgets) {
+                    navs.widgets.classList.add('bg-white/10', 'text-cz-accentLight');
+                    navs.widgets.classList.remove('text-zinc-400');
+                }
+                document.getElementById('chat-input-bar')?.classList.add('hidden');
+                document.getElementById('bottom-nav-bar')?.classList.remove('hidden');
+                renderMovieWidgets();
+            } else if (tab === 'feed') {
+                document.getElementById('chat-input-bar')?.classList.add('hidden');
+                document.getElementById('bottom-nav-bar')?.classList.remove('hidden');
+                if (navs.feed) {
+                    navs.feed.classList.add('bg-white/10', 'text-cz-accentLight');
+                    navs.feed.classList.remove('text-zinc-400');
+                }
+                if (!feedLoadedOnce) {
+                    loadMovieNews(false);
+                } else {
+                    renderFeedList();
+                }
+            }
+        }
+
+        // Панель поиска переходит на вкладку виджетов с фильмами
+        function openMoviesWidgetsFromSearch() {
+            switchTab('widgets');
+            const filterInput = document.getElementById('widget-filter-input');
+            if (filterInput) {
+                setTimeout(() => filterInput.focus(), 60);
+            }
+            showToast('Виджеты фильмов');
+        }
+
+        // ==========================================
+        // ВИДЖЕТЫ ФИЛЬМОВ (Новые всегда первые)
+        // ==========================================
+        function extractIframeSrc(input) {
+            const trimmed = (input || '').trim();
+            if (!trimmed) return '';
+            const srcMatch = trimmed.match(/src=["']([^"']+)["']/i);
+            const rawUrl = srcMatch ? srcMatch[1] : trimmed;
+
+            const ytWatch = rawUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+            if (ytWatch) {
+                return `https://www.youtube.com/embed/${ytWatch[1]}`;
+            }
+
+            if (/^https?:\/\//i.test(rawUrl)) {
+                return rawUrl;
+            }
+            return '';
+        }
+
+        function detectWidgetSource(url) {
+            const lower = url.toLowerCase();
+            if (lower.includes('youtube')) return 'YouTube';
+            if (lower.includes('rutube')) return 'RuTube';
+            return 'Фильм';
+        }
+
+        function addMovieWidget(title, rawSrcOrIframe) {
+            const src = extractIframeSrc(rawSrcOrIframe);
+            if (!src) {
+                showToast('Укажите корректную ссылку или <iframe> код');
+                return false;
+            }
+            const nowTime = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            const newWidget = {
+                id: 'widget-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                title: (title || 'Новый фильм').trim(),
+                src,
+                source: detectWidgetSource(src),
+                addedAt: `Сегодня, ${nowTime}`
+            };
+
+            // Всегда ставим новый виджет первым
+            movieWidgets = [newWidget, ...movieWidgets];
+            saveAppState();
+            renderMovieWidgets();
+            showToast(`Виджет «${newWidget.title}» добавлен первым`);
+            return true;
+        }
+
+        function handleWidgetFilter(value) {
+            widgetFilterQuery = value.trim().toLowerCase();
+            renderMovieWidgets();
+        }
+
+        function renderMovieWidgets() {
+            const list = document.getElementById('widgets-list');
+            const countLabel = document.getElementById('widgets-count-label');
+            if (!list) return;
+
+            const filtered = widgetFilterQuery
+                ? movieWidgets.filter(w =>
+                    w.title.toLowerCase().includes(widgetFilterQuery) ||
+                    w.source.toLowerCase().includes(widgetFilterQuery)
+                )
+                : movieWidgets;
+
+            if (countLabel) {
+                countLabel.textContent = `${filtered.length} / ${movieWidgets.length}`;
+            }
+
+            if (filtered.length === 0) {
+                list.innerHTML = `
+                    <div class="col-span-full bg-cz-card border border-cz-border rounded-3xl p-8 text-center">
+                        <p class="text-sm text-zinc-400">Виджеты по запросу не найдены.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = filtered.map((widget, index) => {
+                const safeSrc = widget.src.replace(/"/g, '&quot;');
+                const safeTitle = widget.title.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const isFeatured = index === 0;
+                return `
+                    <article class="movie-widget-card ${isFeatured ? 'movie-widget-card--featured' : ''} rounded-3xl overflow-hidden flex flex-col">
+                        <div class="px-4 py-3 flex items-center justify-between gap-3 border-b border-white/5 bg-gradient-to-r from-purple-950/45 via-[#211E2E] to-[#1A1A22]">
+                            <div class="min-w-0 flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-2xl bg-cz-accent/20 border border-cz-accent/25 flex items-center justify-center text-cz-accentLight shrink-0">
+                                    <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        ${isFeatured ? '<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cz-accent text-white shadow-sm">Новинка</span>' : ''}
+                                        <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/5 text-cz-accentLight border border-white/5">${widget.source}</span>
+                                        <span class="text-[11px] font-mono text-zinc-400">${widget.addedAt || ''}</span>
+                                    </div>
+                                    <h3 class="text-sm sm:text-base font-bold text-white truncate mt-1">${safeTitle}</h3>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="relative w-full aspect-video bg-black">
+                            <iframe src="${safeSrc}"
+                                class="w-full h-full border-0"
+                                allow="autoplay; encrypted-media; fullscreen; picture-in-picture;"
+                                allowfullscreen
+                                loading="lazy"></iframe>
+                        </div>
+
+                        <div class="px-4 py-2.5 bg-[#15151C]/90 border-t border-white/5 flex items-center justify-between gap-2 text-xs text-zinc-400">
+                            <span class="flex items-center gap-1.5 truncate">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400/90 shrink-0"></span>
+                                <span class="truncate">Встроенный плеер • Полноэкранный режим</span>
+                            </span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            refreshIcons();
+        }
+
+        // ==========================================
+        // ЛЕНТА НОВОСТЕЙ (Поиск, закладки, фильтры)
+        // ==========================================
+        function handleFeedSearch(value) {
+            feedSearchQuery = value.trim().toLowerCase();
+            renderFeedList();
+        }
+
+        function clearFeedSearch() {
+            feedSearchQuery = '';
+            const input = document.getElementById('feed-search-input');
+            const bar = document.getElementById('feed-search-bar');
+            if (input) input.value = '';
+            if (bar) bar.classList.add('hidden');
+            renderFeedList();
+        }
+
+        function toggleSaveNews(title) {
+            const idx = savedNewsTitles.indexOf(title);
+            if (idx > -1) {
+                savedNewsTitles.splice(idx, 1);
+                showToast('Убрано из сохранённых');
+            } else {
+                savedNewsTitles.push(title);
+                const item = feedItems.find(n => n.title === title);
+                if (item) trackUserInterest(`${item.category} ${item.title} ${item.summary}`);
+                showToast('Добавлено в «Сохранённые» — лента запомнила ваш вкус');
+            }
+            updateSavedBadge();
+            saveAppState();
+            renderFeedList();
+        }
+
+        // Запоминание интересов пользователя по ключевым словам
+        function trackUserInterest(text) {
+            const lower = (text || '').toLowerCase();
+            const genreMap = {
+                'фантастика': ['фантаст', 'sci-fi', 'космос', 'дюна', 'интерстеллар', 'путешеств'],
+                'триллер': ['триллер', 'мистик', 'разделени', 'арктик', 'напряж'],
+                'боевик': ['боевик', 'экшен', 'уик', 'парни', 'нуар'],
+                'комедия': ['комед', 'юмор', 'смешн', 'копы'],
+                'детектив': ['детектив', 'загадк', 'тайн', 'ножи'],
+                'аниме': ['аниме', 'миядзаки', 'рисовк', 'духов'],
+                'анимация': ['мульт', 'pixar', 'dreamworks', 'анимац']
+            };
+            Object.entries(genreMap).forEach(([genre, keywords]) => {
+                if (keywords.some(k => lower.includes(k))) {
+                    userMemory.genres[genre] = (userMemory.genres[genre] || 0) + 1;
+                }
+            });
+            saveAppState();
+        }
+
+        function calculateNewsScore(item) {
+            let score = 0;
+            const text = `${item.category} ${item.title} ${item.summary}`.toLowerCase();
+            if (savedNewsTitles.includes(item.title)) score += 3;
+            Object.entries(userMemory.genres || {}).forEach(([genre, weight]) => {
+                if (text.includes(genre) || (genre === 'анимация' && text.includes('мульт')) || (genre === 'фантастика' && text.includes('sci-fi'))) {
+                    score += weight * 2;
+                }
+            });
+            return score;
+        }
+
+        function toggleFeedSmartSort() {
+            smartFeedSort = !smartFeedSort;
+            const btn = document.getElementById('btn-smart-sort');
+            if (btn) {
+                btn.className = smartFeedSort
+                    ? 'shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cz-accent/25 text-cz-accentLight border border-cz-accent/60 transition flex items-center gap-1'
+                    : 'shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cz-card text-zinc-400 border border-cz-border hover:text-white transition flex items-center gap-1';
+            }
+            showToast(smartFeedSort ? 'Умная сортировка «Для тебя» включена' : 'Обычный порядок ленты');
+            renderFeedList();
+        }
+
+        function updateSavedBadge() {
+            const badge = document.getElementById('saved-count-badge');
+            if (!badge) return;
+            if (savedNewsTitles.length > 0) {
+                badge.textContent = savedNewsTitles.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function setFeedCategory(cat) {
+            currentFeedCategory = cat;
+            document.querySelectorAll('.feed-cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cz-accent text-white transition flex items-center gap-1';
+                } else {
+                    btn.className = 'feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cz-card text-zinc-300 border border-cz-border hover:text-white transition flex items-center gap-1';
+                }
+            });
+            renderFeedList();
+        }
+
+        function renderFeedSkeletons() {
+            const list = document.getElementById('feed-list');
+            if (!list) return;
+            list.innerHTML = Array.from({ length: 6 }).map(() => `
+                <div class="bg-cz-card border border-cz-border rounded-3xl p-4 animate-pulse">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="h-4 w-20 bg-white/10 rounded-full"></div>
+                        <div class="h-3 w-16 bg-white/10 rounded-full"></div>
+                    </div>
+                    <div class="h-5 w-4/5 bg-white/10 rounded-lg mb-2"></div>
+                    <div class="h-3.5 w-full bg-white/5 rounded mb-1.5"></div>
+                    <div class="h-3.5 w-2/3 bg-white/5 rounded"></div>
+                </div>
+            `).join('');
+        }
+
+        function renderFeedList() {
+            const list = document.getElementById('feed-list');
+            if (!list) return;
+
+            let filtered = feedItems;
+            if (currentFeedCategory === 'saved') {
+                filtered = filtered.filter(item => savedNewsTitles.includes(item.title));
+            } else if (currentFeedCategory !== 'all') {
+                filtered = filtered.filter(item => item.category.toLowerCase().includes(currentFeedCategory.toLowerCase()));
+            }
+
+            if (feedSearchQuery) {
+                filtered = filtered.filter(item =>
+                    item.title.toLowerCase().includes(feedSearchQuery) ||
+                    item.summary.toLowerCase().includes(feedSearchQuery) ||
+                    item.category.toLowerCase().includes(feedSearchQuery)
+                );
+            }
+
+            // Умная сортировка по интересам пользователя
+            if (smartFeedSort && currentFeedCategory !== 'saved') {
+                filtered = [...filtered].sort((a, b) => calculateNewsScore(b) - calculateNewsScore(a));
+            }
+
+            if (filtered.length === 0) {
+                const emptyMsg = currentFeedCategory === 'saved'
+                    ? 'Пока нет сохранённых релизов. Нажми на закладку на любой карточке!'
+                    : feedSearchQuery
+                    ? `По запросу «${feedSearchQuery}» ничего не найдено.`
+                    : 'В этой категории пока нет новостей. Нажми «Обновить» сверху!';
+                list.innerHTML = `
+                    <div class="col-span-full bg-cz-card border border-cz-border rounded-3xl p-8 text-center">
+                        <p class="text-sm text-zinc-400">${emptyMsg}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = filtered.map(item => {
+                const catColor = item.category.toLowerCase().includes('мульт')
+                    ? 'bg-pink-500/15 text-pink-300 border-pink-500/30'
+                    : item.category.toLowerCase().includes('сериал')
+                    ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+                    : 'bg-purple-500/20 text-purple-300 border-purple-500/30';
+
+                const isSaved = savedNewsTitles.includes(item.title);
+                const isForYou = calculateNewsScore(item) >= 2 && !isSaved;
+                const safeTitle = item.title.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(item.title + ' новости кино')}`;
+
+                return `
+                    <article class="bg-cz-card border ${isForYou ? 'border-cz-accent/45' : 'border-cz-border'} hover:border-purple-500/50 rounded-3xl p-4 flex flex-col justify-between transition shadow-lg">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${catColor}">
+                                        ${item.category}
+                                    </span>
+                                    ${isForYou ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cz-accent/20 text-cz-accentLight border border-cz-accent/30">🔥 Для тебя</span>' : ''}
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[11px] font-mono text-zinc-500">${item.date || 'Сегодня'}</span>
+                                    <button type="button" onclick="toggleSaveNews('${safeTitle}')"
+                                        class="w-7 h-7 rounded-full flex items-center justify-center transition active:scale-90 ${isSaved ? 'bg-purple-500/25 text-purple-300' : 'bg-white/5 text-zinc-400 hover:text-white'}"
+                                        title="${isSaved ? 'Убрать из сохранённых' : 'Буду смотреть'}">
+                                        <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <h3 class="text-[16px] font-bold text-white leading-snug mb-1.5">${item.title}</h3>
+                            <p class="text-xs text-zinc-300 leading-relaxed mb-3.5">${item.summary}</p>
+                        </div>
+                        <div class="flex items-center gap-2 pt-2.5 border-t border-white/5">
+                            <button type="button" onclick="discussNewsInChat('${safeTitle}')"
+                                class="flex-1 bg-cz-accent hover:bg-purple-500 text-white font-semibold text-xs py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition active:scale-95">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                <span>Обсудить с ИИ</span>
+                            </button>
+                            <a href="${item.url || searchUrl}" target="_blank" rel="noopener noreferrer"
+                                class="bg-cz-cardHover hover:bg-white/10 text-zinc-200 border border-white/10 text-xs font-medium py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition active:scale-95">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                <span>Источник</span>
+                            </a>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            refreshIcons();
+        }
+
+        function discussNewsInChat(title) {
+            const item = feedItems.find(n => n.title === title);
+            if (item) {
+                trackUserInterest(`${item.category} ${item.title} ${item.summary}`);
+                userMemory.lastTopic = title;
+            }
+            switchTab('chat');
+            sendQuickPrompt(`Давай обсудим новость: ${title}`);
+        }
+
+        // Локальная база новостей о кино, сериалах и мультфильмах
+        const LOCAL_NEWS_POOL = [
+            { category: 'Фильм', date: 'Декабрь 2026', title: 'Кристофер Нолан готовит масштабный sci-fi триллер', summary: 'Режиссёр приступил к съёмкам нового оригинального фильма с практическими спецэффектами и минимальной графикой.' },
+            { category: 'Сериал', date: 'Декабрь 2026', title: 'Второй сезон «Разделения» побил рекорд просмотров', summary: 'Психологический триллер стал самым обсуждаемым релизом сезона благодаря напряжённому финалу и новым сюжетным поворотам.' },
+            { category: 'Мультфильм', date: 'Декабрь 2026', title: 'Pixar показала первый тизер нового приключения', summary: 'Зрителей ждёт история о путешествии между параллельными мирами воспоминаний с фирменным юмором студии.' },
+            { category: 'Фильм', date: 'Ноябрь 2026', title: 'Продолжение «Дюны» получило дату мировой премьеры', summary: 'Дени Вильнёв подтвердил, что финальная глава трилогии уже находится в активной стадии пост-продакшна.' },
+            { category: 'Сериал', date: 'Ноябрь 2026', title: 'HBO анонсировала приквел культового детектива', summary: 'События развернутся в 1990-х годах, а главные роли исполнят новые приглашённые звёзды.' },
+            { category: 'Мультфильм', date: 'Ноябрь 2026', title: 'Японское аниме о небесном городе собрало аншлаги', summary: 'Картина с ручной рисовкой покорила фестивали и получила восторженные отзывы критиков за атмосферу.' },
+            { category: 'Фильм', date: 'Октябрь 2026', title: 'Комедия о путешествиях во времени возглавила прокат', summary: 'Лёгкий и динамичный фильм неожиданно обошёл крупные блокбастеры по сборам за первый уикенд.' },
+            { category: 'Сериал', date: 'Октябрь 2026', title: 'Вышел новый мини-сериал про загадки Арктики', summary: 'Восемь серий напряжённой мистики в декорациях заснеженной исследовательской станции.' },
+            { category: 'Мультфильм', date: 'Октябрь 2026', title: 'DreamWorks вернётся к классической 2D-анимации', summary: 'Студия объявила о разработке нового фэнтези-мультфильма, где смешают традиционную рисовку и современные технологии.' },
+            { category: 'Фильм', date: 'Сентябрь 2026', title: 'Режиссёр «Джона Уика» снимет нео-нуар боевик', summary: 'Обещают стильный свет, длинные экшен-сцены одним дублем и неожиданный актёрский дуэт.' },
+            { category: 'Сериал', date: 'Сентябрь 2026', title: 'Научно-фантастическая драма продлена на 3 сезон', summary: 'Создатели пообещали раскрыть главную тайну космической колонии уже в первых эпизодах.' },
+            { category: 'Мультфильм', date: 'Сентябрь 2026', title: 'Премьера нового семейного мультфильма о роботах', summary: 'Тёплая история о дружбе маленького изобретателя и старого домашнего помощника.' }
+        ];
+
+        // База рекомендаций для генерации карточек [MOVIE_CARD]
+        const MOVIE_RECOMMENDATIONS = {
+            movie: [
+                { title: 'Интерстеллар', year: '2014', rating: '8.6', type: 'Фильм', tags: ['фантастика', 'драма', 'космос'], director: 'Кристофер Нолан', desc: 'Масштабная космическая одиссея Кристофера Нолана о времени, любви и поиске нового дома.' },
+                { title: 'Начало', year: '2010', rating: '8.7', type: 'Фильм', tags: ['фантастика', 'триллер', 'боевик'], director: 'Кристофер Нолан', desc: 'Захватывающий триллер о проникновении в сны и краже идей прямо из подсознания.' },
+                { title: 'Дюна', year: '2021', rating: '7.7', type: 'Фильм', tags: ['фантастика', 'драма'], director: 'Дени Вильнёв', desc: 'Эпическая фантастика Дени Вильнёва с потрясающей атмосферой пустынной планеты Арракис.' },
+                { title: 'Достать ножи', year: '2019', rating: '8.1', type: 'Фильм', tags: ['детектив', 'комедия'], director: 'Райан Джонсон', desc: 'Ироничный и стильный детектив с яркими персонажами и неожиданными поворотами.' },
+                { title: 'Джон Уик', year: '2014', rating: '7.4', type: 'Фильм', tags: ['боевик', 'триллер'], director: 'Чад Стахелски', desc: 'Стильный и динамичный экшен с безупречной хореографией боёв и неоновой атмосферой.' },
+                { title: '1+1', year: '2011', rating: '8.8', type: 'Фильм', tags: ['комедия', 'драма'], director: 'Оливье Накаш, Эрик Толедано', desc: 'Тёплая и очень смешная история о неожиданной дружбе, которая меняет жизни.' },
+                { title: 'Плохие парни', year: '1995', rating: '7.6', type: 'Фильм', tags: ['боевик', 'комедия'], director: 'Майкл Бэй', desc: 'Два харизматичных детектива из Майами должны раскрыть крупное дело о пропавших уликах, меняясь личностями.' },
+                { title: 'Плохие парни II', year: '2003', rating: '7.2', type: 'Фильм', tags: ['боевик', 'комедия'], director: 'Майкл Бэй', desc: 'Майк и Маркус возвращаются с ещё более масштабными погонями, перестрелками и фирменным юмором.' },
+                { title: 'Апокалипсис Z: начало конца', year: '2024', rating: '6.5', type: 'Фильм', tags: ['триллер', 'ужасы', 'выживание'], director: 'Карлес Торренс', desc: 'История о человеке, который вместе со своим котом пытается выжить в охваченной зомби-вирусом Испании.' },
+                { title: 'Типа копы', year: '2014', rating: '6.6', type: 'Фильм', tags: ['комедия', 'боевик'], director: 'Люк Гринфилд', desc: 'Двое друзей-неудачников приходят на костюмированную вечеринку в форме полиции и случайно втягиваются в реальную разборку.' },
+                { title: 'Бойцовский клуб', year: '1999', rating: '8.7', type: 'Фильм', tags: ['драма', 'триллер'], director: 'Дэвид Финчер', desc: 'Офисный работник, страдающий бессонницей, встречает харизматичного Тайлера Дёрдена и создаёт подпольный клуб.' },
+                { title: 'Матрица', year: '1999', rating: '8.5', type: 'Фильм', tags: ['фантастика', 'боевик'], director: 'Вачовски', desc: 'Хакер Нео узнаёт, что весь мир вокруг — это компьютерная симуляция, созданная машинами.' },
+                { title: 'Побег из Шоушенка', year: '1994', rating: '9.1', type: 'Фильм', tags: ['драма'], director: 'Фрэнк Дарабонт', desc: 'Невинно осуждённый банкир не теряет надежды и заводит крепкую дружбу в стенах суровой тюрьмы.' },
+                { title: 'Тёмный рыцарь', year: '2008', rating: '8.5', type: 'Фильм', tags: ['боевик', 'триллер', 'драма'], director: 'Кристофер Нолан', desc: 'Бэтмен сталкивается с самым опасным и непредсказуемым противником — Джокером, сеющим хаос в Готэме.' }
+            ],
+            series: [
+                { title: 'Разделение', year: '2022', rating: '8.4', type: 'Сериал', tags: ['триллер', 'фантастика', 'детектив'], director: 'Бен Стиллер', desc: 'Психологический триллер о корпорации, где память сотрудников разделяют на рабочую и личную.' },
+                { title: 'Очень странные дела', year: '2016', rating: '8.4', type: 'Сериал', tags: ['фантастика', 'триллер', 'мистика'], director: 'Братья Даффер', desc: 'Ностальгическая мистика о дружбе, тайных экспериментах и параллельном мире.' },
+                { title: 'Аркейн', year: '2021', rating: '8.8', type: 'Сериал', tags: ['анимация', 'фантастика', 'боевик'], director: 'Кристиан Линке', desc: 'Визуальный шедевр о конфликте двух городов и судьбе двух сестёр.' },
+                { title: 'Настоящий детектив', year: '2014', rating: '8.9', type: 'Сериал', tags: ['детектив', 'триллер', 'драма'], director: 'Кэри Фукунага', desc: 'Мрачное и затягивающее расследование с мощной актёрской игрой.' },
+                { title: 'Во все тяжкие', year: '2008', rating: '8.9', type: 'Сериал', tags: ['драма', 'триллер', 'криминал'], director: 'Винс Гиллиган', desc: 'Скромный школьный учитель химии узнаёт о смертельном диагнозе и решается на опасный бизнес.' }
+            ],
+            cartoon: [
+                { title: 'Человек-паук: Через вселенные', year: '2018', rating: '8.2', type: 'Мультфильм', tags: ['анимация', 'фантастика', 'боевик'], director: 'Боб Персичетти', desc: 'Драйвовая и невероятно стильная анимация с крутым саундтреком.' },
+                { title: 'Душа', year: '2020', rating: '8.4', type: 'Мультфильм', tags: ['анимация', 'комедия', 'драма'], director: 'Пит Доктер', desc: 'Тёплая история от Pixar о поиске смысла жизни, мечтах и джазе.' },
+                { title: 'Унесённые призраками', year: '2001', rating: '8.5', type: 'Мультфильм', tags: ['анимация', 'аниме', 'фантастика'], director: 'Хаяо Миядзаки', desc: 'Волшебное аниме Хаяо Миядзаки о смелости и мире духов.' },
+                { title: 'Твоё имя', year: '2016', rating: '8.4', type: 'Мультфильм', tags: ['анимация', 'аниме', 'драма'], director: 'Макото Синкай', desc: 'Красивая и трогательная история о связи двух подростков сквозь время и расстояние.' }
+            ]
+        };
+
+        // Поиск фильма в локальной базе по названию
+        function findMovieByQuery(query) {
+            const q = (query || '').toLowerCase();
+            const allMovies = [
+                ...MOVIE_RECOMMENDATIONS.movie,
+                ...MOVIE_RECOMMENDATIONS.series,
+                ...MOVIE_RECOMMENDATIONS.cartoon
+            ];
+            return allMovies.find(m => q.includes(m.title.toLowerCase()));
+        }
+
+        // Умный подбор фильма без повторов (с учётом жанра и истории)
+        function pickSmartMovie(category = 'movie', preferredGenre = '') {
+            const list = MOVIE_RECOMMENDATIONS[category] || MOVIE_RECOMMENDATIONS.movie;
+            const shown = Array.isArray(userMemory.shownMovies) ? userMemory.shownMovies : [];
+
+            let pool = list.filter(m => !shown.includes(m.title));
+            if (pool.length === 0) {
+                userMemory.shownMovies = [];
+                pool = [...list];
+            }
+
+            if (preferredGenre) {
+                const byGenre = pool.filter(m =>
+                    Array.isArray(m.tags) && m.tags.some(t => t.toLowerCase() === preferredGenre.toLowerCase())
+                );
+                if (byGenre.length > 0) {
+                    pool = byGenre;
+                }
+            }
+
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            if (pick) {
+                userMemory.shownMovies = [...(userMemory.shownMovies || []), pick.title];
+                saveAppState();
+            }
+            return pick;
+        }
+
+        function formatMovieCard(movie) {
+            return `[MOVIE_CARD]\ntitle: ${movie.title}\nyear: ${movie.year}\nrating: ${movie.rating}\ntype: ${movie.type}\ndesc: ${movie.desc}\n[/MOVIE_CARD]`;
+        }
+
+        async function loadMovieNews(isRefresh = false) {
+            if (isFeedLoading) return;
+            isFeedLoading = true;
+
+            const icon = document.getElementById('refresh-feed-icon');
+            if (icon) icon.classList.add('animate-spin');
+
+            if (!isRefresh || feedItems.length === 0) {
+                renderFeedSkeletons();
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 350));
+
+            let available = LOCAL_NEWS_POOL.filter(n => !seenNewsTitles.includes(n.title));
+            if (available.length < 6) {
+                seenNewsTitles = [];
+                available = [...LOCAL_NEWS_POOL];
+            }
+
+            for (let i = available.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [available[i], available[j]] = [available[j], available[i]];
+            }
+
+            const batch = available.slice(0, 6);
+            feedItems = isRefresh ? [...batch, ...feedItems].slice(0, 24) : batch;
+            seenNewsTitles.push(...batch.map(n => n.title));
+            feedLoadedOnce = true;
+
+            saveAppState();
+
+            if (isRefresh) {
+                showToast(`Добавлено новостей: ${batch.length}`);
+            }
+
+            isFeedLoading = false;
+            if (icon) icon.classList.remove('animate-spin');
+            renderFeedList();
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('view-container');
+            requestAnimationFrame(() => {
+                if (container) {
+                    container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+                }
+            });
+        }
+
+        // Отрисовка приветственной карточки и истории чата из localStorage
+        function renderWelcomeCard() {
+            const chat = document.getElementById('chat-messages');
+            if (!chat) return;
+            const welcome = document.createElement('div');
+            welcome.className = 'flex flex-col items-start gap-2';
+            welcome.innerHTML = `
+                <div class="bg-cz-card border border-cz-border rounded-3xl rounded-tl-md p-4 max-w-[90%] sm:max-w-[75%] shadow-lg">
+                    <p class="text-[15px] leading-relaxed text-zinc-100">
+                        Привет! Я твой собеседник <span class="font-bold text-cz-accentLight">Chill Zone</span>
+                    </p>
+                    <p class="text-sm text-zinc-400 mt-1.5 leading-relaxed">
+                        Можем поболтать о чём угодно, подобрать фильм на вечер или открыть виджеты во вкладке «Фильмы»!
+                    </p>
+                    <div class="flex flex-wrap gap-2 mt-3.5">
+                        <button type="button" onclick="sendQuickPrompt('Посоветуй фильм на вечер')" class="text-xs bg-cz-bg hover:bg-purple-500/20 border border-cz-border hover:border-purple-500/40 rounded-xl px-3 py-1.5 text-zinc-200 transition">
+                            Посоветуй фильм
+                        </button>
+                        <button type="button" onclick="sendQuickPrompt('Случайная идея, чем заняться')" class="text-xs bg-cz-bg hover:bg-purple-500/20 border border-cz-border hover:border-purple-500/40 rounded-xl px-3 py-1.5 text-zinc-200 transition">
+                            Случайная идея
+                        </button>
+                        <button type="button" onclick="sendQuickPrompt('Расскажи анекдот')" class="text-xs bg-cz-bg hover:bg-purple-500/20 border border-cz-border hover:border-purple-500/40 rounded-xl px-3 py-1.5 text-zinc-200 transition">
+                            Анекдот
+                        </button>
+                    </div>
+                </div>
+                <span class="text-[11px] text-zinc-500 ml-2">онлайн</span>
+            `;
+            chat.appendChild(welcome);
+        }
+
+        function renderChatFromHistory() {
+            const chat = document.getElementById('chat-messages');
+            if (!chat) return;
+            chat.innerHTML = '';
+            renderWelcomeCard();
+            chatHistory.forEach(msg => {
+                const role = msg.role === 'model' ? 'ai' : 'user';
+                appendMessage(role, msg.text, msg.sources || [], msg.time || '');
+            });
+        }
+
+        // Автономный живой собеседник (с памятью вкусов и контекстом)
+        async function askLocalCompanion(userQuery) {
+            const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            chatHistory.push({ role: "user", text: userQuery, time });
+            await new Promise(resolve => setTimeout(resolve, 420));
+
+            const raw = userQuery.trim();
+            const q = raw.toLowerCase();
+            trackUserInterest(raw);
+            let replyText = '';
+
+            // Определение запрошенного жанра
+            let requestedGenre = '';
+            if (/комед|смешн|весел/.test(q)) requestedGenre = 'комедия';
+            else if (/боевик|экшен|драк|пострел/.test(q)) requestedGenre = 'боевик';
+            else if (/фантаст|sci-fi|космос/.test(q)) requestedGenre = 'фантастика';
+            else if (/триллер|страшн|напряж/.test(q)) requestedGenre = 'триллер';
+            else if (/детектив|загадк|расслед/.test(q)) requestedGenre = 'детектив';
+            else if (/драм|поплак|душевн/.test(q)) requestedGenre = 'драма';
+            else if (/аниме/.test(q)) requestedGenre = 'аниме';
+
+            const mathMatch = raw.match(/(\d+(?:[.,]\d+)?)\s*([+\-*/])\s*(\d+(?:[.,]\d+)?)/);
+            if (mathMatch) {
+                const a = parseFloat(mathMatch[1].replace(',', '.'));
+                const op = mathMatch[2];
+                const b = parseFloat(mathMatch[3].replace(',', '.'));
+                let res = null;
+                if (op === '+') res = a + b;
+                else if (op === '-') res = a - b;
+                else if (op === '*') res = a * b;
+                else if (op === '/' && b !== 0) res = +(a / b).toFixed(4);
+                replyText = res !== null
+                    ? `Легко! ${a} ${op} ${b} = **${res}**`
+                    : 'На ноль делить нельзя.';
+            } else if (/что\s+(?:я\s+)?сохранил|мои\s+сохранен|мои\s+закладк/.test(q)) {
+                replyText = savedNewsTitles.length > 0
+                    ? `У тебя в «Сохранённых» **${savedNewsTitles.length}** релиз(ов):\n• ${savedNewsTitles.slice(0, 5).join('\n• ')}\n\nМожем обсудить любой из них!`
+                    : 'У тебя пока нет сохранённых новостей. Нажми на значок закладки в ленте, и я запомню, что тебе интересно!';
+            } else if (/какие\s+фильм|что\s+в\s+виджет|список\s+виджет/.test(q)) {
+                const titles = movieWidgets.map(w => w.title);
+                replyText = `Во вкладке **«Фильмы»** сейчас **${titles.length}** виджет(ов):\n• ${titles.slice(0, 6).join('\n• ')}\n\nМожешь сразу включить любой из них!`;
+            } else if (/мои\s+вкус|что\s+мне\s+нрав|какие\s+жанры/.test(q)) {
+                const topGenres = Object.entries(userMemory.genres || {})
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 3)
+                    .map(([g]) => g);
+                replyText = topGenres.length > 0
+                    ? `Судя по твоим интересам и ленте, тебе больше всего нравятся: **${topGenres.join(', ')}**. Я уже подстроил ленту под них!`
+                    : 'Я ещё только изучаю твои вкусы. Посохраняй пару новостей в ленте или скажи, какой жанр любишь!';
+            } else if (findMovieByQuery(q)) {
+                const found = findMovieByQuery(q);
+                const directorLine = found.director ? `Режиссёр: **${found.director}**. ` : '';
+                const tagsLine = found.tags?.length ? `Жанр: **${found.tags.join(', ')}**.` : '';
+                replyText = `Знаю такой! Вот карточка и краткое описание:\n${directorLine}${tagsLine}\n${formatMovieCard(found)}`;
+            } else if (/расскажи\s+про\s+|что\s+за\s+фильм\s+|о\s+ч[её]м\s+фильм\s+|сюжет\s+фильм/.test(q)) {
+                const movieTitle = raw.replace(/(?:расскажи\s+про|что\s+за\s+фильм|о\s+ч[её]м\s+фильм|сюжет\s+фильма?)\s*/i, '').replace(/[?!.]+$/g, '').trim();
+                if (movieTitle) {
+                    const card = formatMovieCard({
+                        title: movieTitle.charAt(0).toUpperCase() + movieTitle.slice(1),
+                        year: '',
+                        rating: '',
+                        type: 'Поиск по кино',
+                        desc: `Нажми «Смотреть» или «Трейлер» ниже, чтобы сразу открыть описание, рейтинг и кадры фильма «${movieTitle}».`
+                    });
+                    replyText = `Про **«${movieTitle}»** можно быстро глянуть трейлер и подробный сюжет по кнопкам ниже:\n${card}`;
+                } else {
+                    replyText = 'Напиши название фильма, например: «расскажи про Начало» или «о чём 1+1», и я дам описание!';
+                }
+            } else if (/посоветуй\s+мульт|что\s+посмотреть\s+из\s+мульт|мультфильм|аниме/.test(q)) {
+                const pick = pickSmartMovie('cartoon', requestedGenre);
+                replyText = `Держи отличный вариант${requestedGenre ? ` (${requestedGenre})` : ''}:\n${formatMovieCard(pick)}`;
+            } else if (/посоветуй\s+сериал|что\s+посмотреть\s+из\s+сериал|сериал/.test(q)) {
+                const pick = pickSmartMovie('series', requestedGenre);
+                replyText = `Вот крутой сериал, который точно затянет${requestedGenre ? ` (${requestedGenre})` : ''}:\n${formatMovieCard(pick)}`;
+            } else if (/посоветуй|что\s+посмотреть|кино\s+на\s+вечер|фильм\s+на\s+вечер|другой\s+фильм|ещё\s+вариант|еще\s+вариант/.test(q) || requestedGenre) {
+                const pick = pickSmartMovie('movie', requestedGenre);
+                replyText = `Лови рекомендацию${requestedGenre ? ` в жанре **${requestedGenre}**` : ' на вечер'}:\n${formatMovieCard(pick)}`;
+            } else if (/давай\s+обсудим\s+новость:/.test(q)) {
+                const topic = raw.replace(/давай\s+обсудим\s+новость:\s*/i, '').trim();
+                userMemory.lastTopic = topic;
+                const related = feedItems.find(n => n.title.toLowerCase().includes(topic.toLowerCase().slice(0, 15)));
+                replyText = related
+                    ? `О, **«${related.title}»** — крутая тема! ${related.summary}\n\nКак думаешь, выстрелит релиз? Если хочешь, могу подобрать похожий фильм прямо сейчас.`
+                    : `Интересная новость про **«${topic}»**! Что тебя в ней больше всего зацепило — сюжет, режиссёр или актёры?`;
+            } else {
+                const nameMatch = raw.match(/(?:меня зовут|я\s+—?\s*)([А-ЯЁа-яёA-Za-z]{2,20})/i);
+                if (nameMatch && !/устал|грустно|дома|тут|здесь|хочу|не\s|в\s|просто|очень|тоже|уже/i.test(nameMatch[1])) {
+                    userMemory.name = nameMatch[1].charAt(0).toUpperCase() + nameMatch[1].slice(1);
+                    replyText = `Приятно познакомиться, ${userMemory.name}! Запомнил. О чём хочешь поговорить — о новинках кино или подберём фильм?`;
+                } else if (/как меня зовут|помнишь моё имя|помнишь мое имя/.test(q)) {
+                    replyText = userMemory.name
+                        ? `Конечно помню! Тебя зовут ${userMemory.name}.`
+                        : 'Ты ещё не представлялся! Как тебя зовут?';
+                } else if (/как тебя зовут|кто ты|ты кто|ты ии|ты бот/.test(q)) {
+                    replyText = 'Я Chill Zone — твой умный кино-собеседник. Запоминаю твои любимые жанры, подстраиваю ленту **«Для тебя»**, знаю, что у тебя в сохранённых и виджетах, и подбираю фильмы без повторов.';
+                } else if (/сколько времени|который час|какое число|какой день|дата/.test(q)) {
+                    const now = new Date();
+                    const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                    const dateStr = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+                    replyText = `Сейчас ${timeStr}, а на календаре — ${dateStr}.`;
+                } else if (/привет|здравствуй|хай|hello|hi|доброе утро|добрый день|добрый вечер|йоу|салют/.test(q)) {
+                    const namePart = userMemory.name ? `, ${userMemory.name}` : '';
+                    const savedHint = savedNewsTitles.length > 0 ? ` Кстати, у тебя ${savedNewsTitles.length} сохранённ(ых) релизов в ленте.` : '';
+                    replyText = `Привет${namePart}! Рад тебя слышать.${savedHint} Подберём фильм на вечер или поболтаем?`;
+                } else if (/грустн|устал|выгорел|тяжел/.test(q)) {
+                    userMemory.mood = 'tired';
+                    const pick = pickSmartMovie('movie', 'комедия');
+                    replyText = `Держись! В такие моменты лучше всего расслабиться под что-то лёгкое и доброе:\n${formatMovieCard(pick)}`;
+                } else if (/чем заняться|что поделать|скучно|не знаю что делать|случайная идея/.test(q)) {
+                    replyText = 'Загляни во вкладку **«Фильмы»** (там виджеты плееров) или напиши мне жанр, например: «посоветуй фантастику» или «комедию».';
+                } else if (/анекдот|шутк|посмейся|рассмеши/.test(q)) {
+                    const jokes = [
+                        'Самый сложный выбор в жизни: лечь спать вовремя или ещё 5 минут почитать телефон... и внезапно увидеть рассвет.',
+                        'Включил фильм «на фоне», чтобы поубирать. Итог: комната не убрана, но я теперь эксперт по сюжету.',
+                        'Трейлер: весь фильм за 2 минуты. Фильм: 2 часа того, что не поместилось в трейлер.'
+                    ];
+                    replyText = jokes[Math.floor(Math.random() * jokes.length)];
+                } else {
+                    const topicHint = userMemory.lastTopic ? ` (Кстати, мы недавно говорили про «${userMemory.lastTopic}».)` : '';
+                    const snippet = raw.length > 50 ? raw.slice(0, 50) + '…' : raw;
+                    replyText = `Интересная мысль насчёт «${snippet}».${topicHint} Хочешь, подберу фильм или новость в тему?`;
+                }
+            }
+
+            const replyTime = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            chatHistory.push({ role: "model", text: replyText, time: replyTime });
+            saveAppState();
+            return { text: replyText, sources: [], time: replyTime };
+        }
+
+        function sendQuickPrompt(text) {
+            const input = document.getElementById('user-input');
+            if (!input) return;
+            input.value = text;
+            handleChatSubmit(new Event('submit'));
+        }
+
+        async function handleChatSubmit(e) {
+            if (e) e.preventDefault();
+            const input = document.getElementById('user-input');
+            const sendBtn = document.getElementById('send-btn');
+            if (!input) return;
+
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+            appendMessage('user', text);
+            scrollToBottom();
+
+            if (sendBtn) sendBtn.disabled = true;
+            const typingId = appendTypingIndicator();
+
+            try {
+                const reply = await askLocalCompanion(text);
+                removeElement(typingId);
+                appendMessage('ai', reply.text, reply.sources, reply.time);
+                scrollToBottom();
+            } catch (err) {
+                removeElement(typingId);
+                appendMessage('ai', 'Ой, что-то пошло не так. Попробуй написать ещё раз!');
+                scrollToBottom();
+            } finally {
+                if (sendBtn) sendBtn.disabled = false;
+            }
+        }
+
+        // Отрисовка сообщения в чате
+        function appendMessage(role, text, sources = [], customTime = '') {
+            const chat = document.getElementById('chat-messages');
+            if (!chat) return;
+            const time = customTime || new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex flex-col ${role === 'user' ? 'items-end' : 'items-start'} gap-1`;
+
+            let movieCardsHtml = '';
+            let cleanDisplayText = text;
+
+            if (role === 'ai') {
+                const cardRegex = /\[MOVIE_CARD\]([\s\S]*?)\[\/MOVIE_CARD\]/g;
+                const matches = [...text.matchAll(cardRegex)];
+                if (matches.length > 0) {
+                    cleanDisplayText = text.replace(cardRegex, '').trim();
+                    movieCardsHtml = matches.map(m => {
+                        const block = m[1];
+                        const getField = (name) => {
+                            const match = block.match(new RegExp(`${name}:\\s*(.+)`));
+                            return match ? match[1].trim() : '';
+                        };
+                        const title = getField('title') || 'Фильм';
+                        const year = getField('year') || '';
+                        const rating = getField('rating') || '';
+                        const type = getField('type') || 'Кино';
+                        const desc = getField('desc') || '';
+
+                        const qWatch = encodeURIComponent(`${title} ${year} смотреть онлайн`);
+                        const qTrailer = encodeURIComponent(`${title} ${year} трейлер`);
+
+                        return `
+                            <div class="mt-3 bg-[#141418] border border-cz-border rounded-2xl overflow-hidden shadow-lg">
+                                <div class="p-3.5 bg-gradient-to-br from-[#2B2040] to-[#1A1A22] border-b border-white/5 flex items-start justify-between gap-3">
+                                    <div>
+                                        <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-purple-500/25 text-purple-300 mb-1.5">${type}${year ? ' • ' + year : ''}</span>
+                                        <h4 class="font-bold text-white text-[16px] leading-snug">${title}</h4>
+                                    </div>
+                                    ${rating ? `<div class="shrink-0 bg-purple-400/15 border border-purple-400/30 text-purple-200 font-mono text-xs font-bold px-2 py-1 rounded-lg">★ ${rating}</div>` : ''}
+                                </div>
+                                ${desc ? `<p class="px-3.5 pt-2.5 text-xs text-zinc-300 leading-relaxed">${desc}</p>` : ''}
+                                <div class="p-3 flex items-center gap-2">
+                                    <a href="https://www.google.com/search?q=${qWatch}" target="_blank" rel="noopener noreferrer"
+                                       class="flex-1 bg-cz-accent hover:bg-purple-500 text-white font-semibold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition active:scale-95">
+                                        <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                                        <span>Смотреть</span>
+                                    </a>
+                                    <a href="https://www.youtube.com/results?search_query=${qTrailer}" target="_blank" rel="noopener noreferrer"
+                                       class="flex-1 bg-cz-cardHover hover:bg-white/10 text-white border border-white/10 font-medium text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition active:scale-95">
+                                        <i data-lucide="tv" class="w-3.5 h-3.5"></i>
+                                        <span>Трейлер</span>
+                                    </a>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            const formattedText = cleanDisplayText
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
+                .replace(/\n/g, '<br>');
+
+            const bubbleClass = role === 'user'
+                ? 'bg-cz-accent text-white rounded-3xl rounded-tr-md font-medium shadow-purple-900/20'
+                : 'bg-cz-card border border-cz-border text-zinc-100 rounded-3xl rounded-tl-md';
+
+            wrapper.innerHTML = `
+                <div class="${bubbleClass} px-4 py-3 max-w-[90%] sm:max-w-[75%] text-[15px] leading-relaxed shadow-md">
+                    ${formattedText ? `<div>${formattedText}</div>` : ''}
+                    ${movieCardsHtml}
+                </div>
+                <span class="text-[10px] text-zinc-500 px-2">${time}</span>
+            `;
+
+            chat.appendChild(wrapper);
+            refreshIcons();
+            scrollToBottom();
+        }
+
+        function appendTypingIndicator() {
+            const chat = document.getElementById('chat-messages');
+            const id = 'typing-' + Date.now();
+            const el = document.createElement('div');
+            el.id = id;
+            el.className = 'flex items-start';
+            el.innerHTML = `
+                <div class="bg-cz-card border border-cz-border rounded-3xl rounded-tl-md px-4 py-3 flex items-center gap-1.5 h-10">
+                    <span class="w-1 bg-cz-accentLight rounded-full wave-bar"></span>
+                    <span class="w-1 bg-cz-accentLight rounded-full wave-bar"></span>
+                    <span class="w-1 bg-cz-accentLight rounded-full wave-bar"></span>
+                    <span class="w-1 bg-cz-accentLight rounded-full wave-bar"></span>
+                </div>
+            `;
+            chat.appendChild(el);
+            scrollToBottom();
+            return id;
+        }
+
+        function removeElement(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        // Запуск приложения
+        window.addEventListener('DOMContentLoaded', () => {
+            syncViewportHeight();
+            refreshIcons();
+            loadAppState();
+            switchTab('feed');
+        });
+    </script>
+</body>
+</html>
