@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#141418">
+    <title>Chill Zone AI — Фильмы, Виджеты и Чат</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cz: {
+                            bg: '#141418',
+                            card: '#1D1D24',
+                            cardHover: '#25252E',
+                            border: '#2C2C36',
+                            pink: '#FF5C8A',
+                            peach: '#FCECEB',
+                            accent: '#A855F7',
+                            accentLight: '#C084FC',
+                            yellow: '#E8F255',
+                            purple: '#5B3999'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Базовый фон на случай медленной загрузки Tailwind */
+        html, body {
+            background-color: #141418;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: fixed;
+            inset: 0;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior: none;
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2C2C36;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3F3F4E;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .smooth-scroll {
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+
+        /* Анимация звуковых волн индикатора печати */
+        @keyframes sound-wave {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
+        .wave-bar {
+            animation: sound-wave 0.9s ease-in-out infinite;
+        }
+        .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+
+        /* Спиннер отправки заявки */
+        @keyframes spinDots {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .dots-spinner {
+            animation: spinDots 1.1s linear infinite;
+        }
+
+        /* Стеклянный эффект */
+        .glass-nav {
+            background: rgba(24, 24, 30, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: none;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Высота корневого контейнера управляется через visualViewport */
+        .app-height {
+            height: var(--app-height, 100dvh);
+            transform: translateY(var(--app-offset-top, 0px));
+        }
+
+        /* Safe Area отступы */
+        .pt-safe {
+            padding-top: calc(2.75rem + env(safe-area-inset-top));
+        }
+        .pb-safe-content {
+            padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
+        }
+        .pb-safe-upload {
+            padding-bottom: calc(2.75rem + env(safe-area-inset-bottom));
+        }
+        .pr-safe-nav {
+            right: max(0.75rem, env(safe-area-inset-right));
+        }
+        .top-safe-exit {
+            top: max(0.875rem, calc(env(safe-area-inset-top) + 0.35rem));
+        }
+        .right-safe-exit {
+            right: max(0.875rem, env(safe-area-inset-right));
+        }
+
+        /* Предотвращение авто-зума на iOS при фокусе на input */
+        input, textarea, select {
+            font-size: 16px !important;
+        }
+
+        /* Запрет приближения при нажатии на плашки и кнопки во вкладке загрузки */
+        #tab-upload,
+        #tab-upload button,
+        #tab-upload [role="button"],
+        #tab-upload label,
+        #tab-upload input,
+        #tab-upload select,
+        #tab-upload textarea {
+            touch-action: manipulation;
+        }
+
+        /* Мягкий градиентный блюр сверху и снизу */
+        .edge-blur-top {
+            background: linear-gradient(to bottom, rgba(20, 20, 24, 0.55) 0%, rgba(20, 20, 24, 0) 100%);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            -webkit-mask-image: linear-gradient(to bottom, black 15%, transparent 100%);
+            mask-image: linear-gradient(to bottom, black 15%, transparent 100%);
+        }
+        .edge-blur-bottom {
+            background: linear-gradient(to top, rgba(20, 20, 24, 0.92) 0%, rgba(20, 20, 24, 0) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            -webkit-mask-image: linear-gradient(to top, black 35%, transparent 100%);
+            mask-image: linear-gradient(to top, black 35%, transparent 100%);
+        }
+
+        /* Премиальные карточки виджетов фильмов */
+        .movie-widget-card {
+            position: relative;
+            background: linear-gradient(165deg, rgba(35, 31, 49, 0.96) 0%, rgba(24, 24, 31, 0.98) 55%, rgba(19, 19, 25, 1) 100%);
+            border: none;
+            box-shadow: 0 14px 34px -20px rgba(0, 0, 0, 0.8);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .movie-widget-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 42px -20px rgba(168, 85, 247, 0.2);
+        }
+        .movie-widget-card--featured {
+            box-shadow: 0 18px 44px -20px rgba(168, 85, 247, 0.22);
+        }
+    </style>
+</head>
+<body class="bg-cz-bg text-white font-sans antialiased overflow-hidden selection:bg-cz-accent selection:text-white">
+
+    <!-- Основной контейнер приложения на весь экран -->
+    <div id="app-shell" class="w-full app-height bg-cz-bg relative flex flex-col overflow-hidden border-0">
+
+        <!-- Верхний мягкий блюр -->
+        <div class="edge-blur-top pointer-events-none fixed top-0 left-0 right-0 h-14 z-20"></div>
+
+        <!-- Ненавязливый крестик выхода в загрузке -->
+        <button
+            type="button"
+            id="upload-exit-btn"
+            onclick="exitUploadTab()"
+            title="Выйти из загрузки"
+            aria-label="Выйти из загрузки"
+            class="hidden fixed top-safe-exit right-safe-exit z-40 w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-zinc-400 hover:text-white flex items-center justify-center backdrop-blur-md transition active:scale-95"
+        >
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+
+        <!-- ВЕРХНИЙ КОНТЕНТ (Меняется в зависимости от вкладки) -->
+        <div id="view-container" class="flex-1 overflow-y-auto smooth-scroll">
+
+            <!-- 1. ВКЛАДКА: ЛЕНТА НОВОСТЕЙ -->
+            <div id="tab-feed" class="flex flex-col w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-safe pb-safe-content">
+                <!-- Строка поиска по ленте (открывается при необходимости) -->
+                <div id="feed-search-bar" class="hidden mb-4 max-w-2xl mx-auto w-full">
+                    <div class="flex items-center gap-2 bg-cz-card rounded-2xl px-3.5 py-2.5 shadow-lg">
+                        <i data-lucide="search" class="w-4 h-4 text-cz-accentLight shrink-0"></i>
+                        <input id="feed-search-input" type="search" inputmode="search" placeholder="Поиск по ленте..."
+                            oninput="handleFeedSearch(this.value)"
+                            class="flex-1 bg-transparent text-white placeholder-zinc-400 focus:outline-none">
+                        <button type="button" onclick="clearFeedSearch()" class="text-zinc-400 hover:text-white transition p-1" title="Очистить поиск">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Компактный фильтр категорий + Сохранённые -->
+                <div class="flex items-center sm:justify-center gap-2 overflow-x-auto pb-2 mb-4 no-scrollbar smooth-scroll">
+                    <button type="button" onclick="setFeedCategory('all')" data-cat="all" class="feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cz-accent text-white transition">
+                        Все
+                    </button>
+                    <button type="button" onclick="setFeedCategory('saved')" data-cat="saved" class="feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cz-card text-zinc-300 hover:text-white transition flex items-center gap-1">
+                        <span>Сохранённые</span>
+                        <span id="saved-count-badge" class="hidden bg-cz-accent text-white text-[10px] font-bold px-1.5 rounded-full">0</span>
+                    </button>
+                    <button type="button" onclick="setFeedCategory('Релиз')" data-cat="Релиз" class="feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cz-card text-zinc-300 hover:text-white transition">
+                        Новости
+                    </button>
+                    <button type="button" onclick="setFeedCategory('Альбом')" data-cat="Альбом" class="feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cz-card text-zinc-300 hover:text-white transition">
+                        Обзоры
+                    </button>
+                    <button type="button" onclick="setFeedCategory('Клип')" data-cat="Клип" class="feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cz-card text-zinc-300 hover:text-white transition">
+                        Видео
+                    </button>
+                    <button type="button" onclick="setFeedCategory('Индустрия')" data-cat="Индустрия" class="feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cz-card text-zinc-300 hover:text-white transition">
+                        Индустрия
+                    </button>
+                    <button type="button" id="btn-refresh-feed" onclick="loadMovieNews(true)"
+                        class="shrink-0 w-8 h-8 rounded-full bg-cz-card hover:bg-cz-cardHover flex items-center justify-center text-zinc-300 hover:text-cz-accentLight transition active:scale-95"
+                        title="Обновить ленту">
+                        <i id="refresh-feed-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+                <div id="feed-auto-status" class="text-[11px] text-zinc-500 text-center mb-3 flex items-center justify-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Автообновление активно • Реальные новости о музыке</span>
+                </div>
+
+                <!-- Список карточек новостей -->
+                <div id="feed-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Карточки подгружаются динамически -->
+                </div>
+            </div>
+
+            <!-- 2. ВКЛАДКА: ЗАГРУЗКА РЕЛИЗА (из telegram.html) -->
+            <div id="tab-upload" class="hidden flex-col min-h-full w-full max-w-xl mx-auto px-4 sm:px-6 pt-safe pb-safe-upload">
+                <div class="flex items-start justify-between gap-4 mb-5 pr-10">
+                    <div>
+                        <div id="wizardStepLabel" class="text-[11px] font-semibold tracking-[0.12em] text-cz-accentLight uppercase">
+                            ШАГ 1 ИЗ 3
+                        </div>
+                        <h1 id="wizardStepTitle" class="text-2xl font-bold text-white mt-1">
+                            Информация о релизе
+                        </h1>
+                    </div>
+
+                    <div id="wizardStepDots" class="flex items-center gap-1.5 pt-2">
+                        <span data-dot="1" class="h-1.5 w-5 rounded-full bg-cz-accent transition-all"></span>
+                        <span data-dot="2" class="h-1.5 w-2 rounded-full bg-white/20 transition-all"></span>
+                        <span data-dot="3" class="h-1.5 w-2 rounded-full bg-white/20 transition-all"></span>
+                    </div>
+                </div>
+
+                <div id="wizardError" class="hidden mb-4 rounded-2xl px-4 py-3 text-xs text-rose-200 bg-rose-500/20"></div>
+
+                <!-- Шаг 1 -->
+                <div id="stepPanel1" class="flex-1 flex flex-col justify-between gap-6">
+                    <div class="flex flex-col gap-4">
+                        <div class="flex flex-col gap-1.5">
+                            <label for="releaseTitle" class="text-xs font-medium text-zinc-300">
+                                Наименование релиза <span class="text-rose-400">*</span>
+                            </label>
+                            <input
+                                id="releaseTitle"
+                                type="text"
+                                placeholder="Введите название"
+                                class="w-full rounded-2xl px-4 py-3.5 text-base text-white placeholder-zinc-500 bg-cz-card focus:bg-cz-cardHover focus:outline-none transition"
+                            />
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label for="releaseVersion" class="text-xs font-medium text-zinc-300">
+                                Версия релиза
+                            </label>
+                            <input
+                                id="releaseVersion"
+                                type="text"
+                                placeholder="Remix, Speed Up, prod.by..."
+                                class="w-full rounded-2xl px-4 py-3.5 text-base text-white placeholder-zinc-500 bg-cz-card focus:bg-cz-cardHover focus:outline-none transition"
+                            />
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label for="releaseArtist" class="text-xs font-medium text-zinc-300">
+                                Основной артист <span class="text-rose-400">*</span>
+                            </label>
+                            <input
+                                id="releaseArtist"
+                                type="text"
+                                placeholder="Имя исполнителя"
+                                class="w-full rounded-2xl px-4 py-3.5 text-base text-white placeholder-zinc-500 bg-cz-card focus:bg-cz-cardHover focus:outline-none transition"
+                            />
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label for="releaseExtraArtists" class="text-xs font-medium text-zinc-300">
+                                Дополнительные артисты
+                            </label>
+                            <input
+                                id="releaseExtraArtists"
+                                type="text"
+                                placeholder="Через запятую"
+                                class="w-full rounded-2xl px-4 py-3.5 text-base text-white placeholder-zinc-500 bg-cz-card focus:bg-cz-cardHover focus:outline-none transition"
+                            />
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label for="releaseFeat" class="text-xs font-medium text-zinc-300">
+                                При участии (feat.)
+                            </label>
+                            <input
+                                id="releaseFeat"
+                                type="text"
+                                placeholder="Artist feat. Artist"
+                                class="w-full rounded-2xl px-4 py-3.5 text-base text-white placeholder-zinc-500 bg-cz-card focus:bg-cz-cardHover focus:outline-none transition"
+                            />
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label for="releaseGenre" class="text-xs font-medium text-zinc-300">
+                                Жанр <span class="text-rose-400">*</span>
+                            </label>
+                            <div class="relative">
+                                <select
+                                    id="releaseGenre"
+                                    class="w-full appearance-none rounded-2xl px-4 py-3.5 pr-10 text-base text-white bg-cz-card focus:bg-cz-cardHover focus:outline-none transition"
+                                >
+                                    <option value="" class="bg-[#1D1D24] text-zinc-400">Выберите жанр</option>
+                                    <option value="Хип-хоп / Рэп" class="bg-[#1D1D24] text-white">Хип-хоп / Рэп</option>
+                                    <option value="Поп" class="bg-[#1D1D24] text-white">Поп</option>
+                                    <option value="Электроника" class="bg-[#1D1D24] text-white">Электроника</option>
+                                    <option value="R&B / Соул" class="bg-[#1D1D24] text-white">R&amp;B / Соул</option>
+                                    <option value="Рок / Альтернатива" class="bg-[#1D1D24] text-white">Рок / Альтернатива</option>
+                                    <option value="Фонк / Трэп" class="bg-[#1D1D24] text-white">Фонк / Трэп</option>
+                                </select>
+                                <i data-lucide="chevrons-up-down" class="w-4 h-4 text-zinc-400 pointer-events-none absolute right-4 top-1/2 -translate-y-1/2"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button
+                        id="step1NextBtn"
+                        type="button"
+                        class="w-full py-3.5 rounded-2xl text-sm font-semibold text-white bg-cz-accent hover:bg-purple-500 flex items-center justify-center gap-2 transition active:scale-[0.98]"
+                    >
+                        <span>Далее</span>
+                        <span>→</span>
+                    </button>
+                </div>
+
+                <!-- Шаг 2 -->
+                <div id="stepPanel2" class="hidden flex-1 flex flex-col justify-between gap-6">
+                    <div class="flex flex-col gap-4">
+                        <div class="flex flex-col gap-1.5">
+                            <label for="releaseLanguage" class="text-xs font-medium text-zinc-300">
+                                Язык произведения <span class="text-rose-400">*</span>
+                            </label>
+                            <div class="relative">
+                                <select
+                                    id="releaseLanguage"
+                                    class="w-full appearance-none rounded-2xl px-4 py-3.5 pr-10 text-base text-white bg-cz-card focus:bg-cz-cardHover focus:outline-none transition"
+                                >
+                                    <option value="" class="bg-[#1D1D24] text-zinc-400">Выберите язык</option>
+                                    <option value="Русский" class="bg-[#1D1D24] text-white">Русский</option>
+                                    <option value="Английский" class="bg-[#1D1D24] text-white">Английский</option>
+                                    <option value="Инструментал (без слов)" class="bg-[#1D1D24] text-white">Инструментал (без слов)</option>
+                                    <option value="Другой" class="bg-[#1D1D24] text-white">Другой</option>
+                                </select>
+                                <i data-lucide="chevrons-up-down" class="w-4 h-4 text-zinc-400 pointer-events-none absolute right-4 top-1/2 -translate-y-1/2"></i>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label for="musicAuthor" class="text-xs font-medium text-zinc-300">
+                                Автор музыки (ФИО) <span class="text-rose-400">*</span>
+                            </label>
+                            <input
+                                id="musicAuthor"
+                                type="text"
+                                placeholder="Иванов И. И."
+                                class="w-full rounded-2xl px-4 py-3.5 text-base text-white placeholder-zinc-500 bg-cz-card focus:bg-cz-cardHover focus:outline-none transition"
+                            />
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label for="lyricsAuthor" class="text-xs font-medium text-zinc-300">
+                                Автор текста (ФИО) <span class="text-rose-400">*</span>
+                            </label>
+                            <input
+                                id="lyricsAuthor"
+                                type="text"
+                                placeholder="Иванов И. И."
+                                class="w-full rounded-2xl px-4 py-3.5 text-base text-white placeholder-zinc-500 bg-cz-card focus:bg-cz-cardHover focus:outline-none transition"
+                            />
+                        </div>
+
+                        <div class="flex flex-col gap-2">
+                            <span class="text-xs font-medium text-zinc-300">
+                                Ненормативная лексика <span class="text-rose-400">*</span>
+                            </span>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button
+                                    type="button"
+                                    id="explicitYesBtn"
+                                    class="rounded-2xl py-3 px-4 bg-cz-card hover:bg-cz-cardHover flex items-center justify-center gap-2.5 text-sm font-medium text-white transition"
+                                >
+                                    <span id="explicitYesDot" class="w-4 h-4 rounded-full bg-white/15 flex items-center justify-center"></span>
+                                    <span>Есть</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    id="explicitNoBtn"
+                                    class="rounded-2xl py-3 px-4 bg-cz-accent/25 flex items-center justify-center gap-2.5 text-sm font-medium text-white transition"
+                                >
+                                    <span id="explicitNoDot" class="w-4 h-4 rounded-full bg-cz-accent/35 flex items-center justify-center">
+                                        <span class="w-2 h-2 rounded-full bg-cz-accentLight"></span>
+                                    </span>
+                                    <span>Нету</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label for="wavFileInput" class="text-xs font-medium text-zinc-300">
+                                Аудиофайл (WAV) <span class="text-rose-400">*</span>
+                            </label>
+                            <input id="wavFileInput" type="file" accept=".wav,audio/wav" class="hidden" />
+                            <button
+                                id="wavDropBtn"
+                                type="button"
+                                class="w-full rounded-2xl py-5 px-4 bg-cz-card hover:bg-cz-cardHover flex items-center justify-center gap-3 text-sm text-zinc-200 transition"
+                            >
+                                <span class="w-9 h-9 rounded-xl bg-cz-accent/20 flex items-center justify-center text-cz-accentLight shrink-0">
+                                    <i data-lucide="file-audio" class="w-4 h-4"></i>
+                                </span>
+                                <span id="wavFileName" class="truncate">Выберите WAV файл</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <button
+                            id="step2BackBtn"
+                            type="button"
+                            class="py-3.5 rounded-2xl text-sm font-semibold text-zinc-200 bg-cz-card hover:bg-cz-cardHover transition"
+                        >
+                            Назад
+                        </button>
+                        <button
+                            id="step2NextBtn"
+                            type="button"
+                            class="py-3.5 rounded-2xl text-sm font-semibold text-white bg-cz-accent hover:bg-purple-500 transition active:scale-[0.98]"
+                        >
+                            Далее
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Шаг 3 -->
+                <div id="stepPanel3" class="hidden flex-1 flex flex-col justify-between gap-6">
+                    <div class="flex flex-col gap-4">
+                        <div class="flex flex-col gap-1.5">
+                            <label for="coverFileInput" class="text-xs font-medium text-zinc-300">
+                                Обложка (3000×3000 px) <span class="text-rose-400">*</span>
+                            </label>
+                            <input id="coverFileInput" type="file" accept="image/*" class="hidden" />
+                            <button
+                                id="coverDropBtn"
+                                type="button"
+                                class="w-full rounded-2xl py-7 px-4 bg-cz-card hover:bg-cz-cardHover flex flex-col items-center justify-center gap-2.5 text-sm text-zinc-200 transition"
+                            >
+                                <span class="w-10 h-10 rounded-xl bg-cz-accent/20 flex items-center justify-center text-cz-accentLight">
+                                    <i data-lucide="image-plus" class="w-5 h-5"></i>
+                                </span>
+                                <span id="coverFileName" class="text-xs sm:text-sm text-zinc-300">Загрузить обложку</span>
+                            </button>
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label for="releaseDate" class="text-xs font-medium text-zinc-300">
+                                Дата релиза <span class="text-rose-400">*</span>
+                            </label>
+                            <input
+                                id="releaseDate"
+                                type="date"
+                                class="w-full rounded-2xl px-4 py-3.5 text-base text-white bg-cz-card focus:bg-cz-cardHover focus:outline-none transition"
+                            />
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label for="releaseEmail" class="text-xs font-medium text-zinc-300">
+                                Email <span class="text-rose-400">*</span>
+                            </label>
+                            <input
+                                id="releaseEmail"
+                                type="email"
+                                placeholder="your@email.com"
+                                class="w-full rounded-2xl px-4 py-3.5 text-base text-white placeholder-zinc-500 bg-cz-card focus:bg-cz-cardHover focus:outline-none transition"
+                            />
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label for="releaseComment" class="text-xs font-medium text-zinc-300">
+                                Комментарий
+                            </label>
+                            <textarea
+                                id="releaseComment"
+                                rows="3"
+                                placeholder="Комментарий..."
+                                class="w-full rounded-2xl px-4 py-3 text-base text-white placeholder-zinc-500 bg-cz-card focus:bg-cz-cardHover focus:outline-none resize-none transition"
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <button
+                            id="step3BackBtn"
+                            type="button"
+                            class="py-3.5 rounded-2xl text-sm font-semibold text-zinc-200 bg-cz-card hover:bg-cz-cardHover transition"
+                        >
+                            Назад
+                        </button>
+                        <button
+                            id="submitReleaseBtn"
+                            type="button"
+                            class="py-3.5 rounded-2xl text-sm font-semibold text-white bg-cz-accent hover:bg-purple-500 transition active:scale-[0.98]"
+                        >
+                            Отправить
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. ВКЛАДКА: ВИДЖЕТЫ ФИЛЬМОВ -->
+            <div id="tab-widgets" class="hidden flex-col w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-safe pb-safe-content">
+                <!-- Строка фильтрации виджетов -->
+                <div class="flex items-center gap-2.5 bg-cz-card/90 rounded-2xl px-4 py-2.5 mb-5 shadow-lg">
+                    <i data-lucide="film" class="w-4 h-4 text-cz-accentLight shrink-0"></i>
+                    <input id="widget-filter-input" type="search" placeholder="Фильтр фильмов в виджетах..."
+                        oninput="handleWidgetFilter(this.value)"
+                        class="flex-1 bg-transparent text-sm text-white placeholder-zinc-400 focus:outline-none">
+                    <span id="widgets-count-label" class="text-xs font-mono text-zinc-300 bg-white/5 px-2.5 py-1 rounded-lg shrink-0">0</span>
+                </div>
+
+                <!-- Контейнер виджетов (новые всегда первые, два в ряд на экранах >= sm) -->
+                <div id="widgets-list" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <!-- Виджеты рендерятся через JS -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Нижний мягкий блюр -->
+        <div class="edge-blur-bottom pointer-events-none fixed bottom-0 left-0 right-0 h-20 z-20"></div>
+
+        <!-- ПЛАВАЮЩАЯ НАВИГАЦИЯ (Вертикальная справа) -->
+        <div id="right-nav-bar" class="fixed top-1/2 -translate-y-1/2 pr-safe-nav z-40 flex flex-col items-center gap-2.5 transition-all duration-300">
+            <nav id="right-nav-list" class="glass-nav rounded-full p-1.5 flex flex-col items-center gap-1.5">
+                <button type="button" onclick="switchTab('feed')" id="nav-feed" class="nav-item w-14 flex flex-col items-center justify-center py-2.5 px-1.5 rounded-full transition bg-white/10 text-cz-accentLight">
+                    <i data-lucide="newspaper" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium mt-1">Лента</span>
+                </button>
+
+                <!-- Вкладка «Фильмы» (виджеты) -->
+                <button type="button" onclick="switchTab('widgets')" id="nav-widgets" class="nav-item w-14 flex flex-col items-center justify-center py-2.5 px-1.5 rounded-full transition text-zinc-400 hover:text-white">
+                    <i data-lucide="clapperboard" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium mt-1">Фильмы</span>
+                </button>
+
+                <!-- Вкладка «Релиз» (форма загрузки) -->
+                <button type="button" onclick="switchTab('upload')" id="nav-upload" class="nav-item w-14 flex flex-col items-center justify-center py-2.5 px-1.5 rounded-full transition text-zinc-400 hover:text-white">
+                    <i data-lucide="upload" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium mt-1">Релиз</span>
+                </button>
+            </nav>
+
+            <!-- Панель поиска переходит на вкладку виджетов с фильмами -->
+            <button type="button" onclick="openMoviesWidgetsFromSearch()" title="Перейти к виджетам фильмов" class="glass-nav w-14 h-14 rounded-full flex items-center justify-center text-white hover:text-cz-accentLight transition active:scale-95 shrink-0">
+                <i data-lucide="search" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Модальное окно отправки заявки -->
+    <div id="submittingModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center px-6">
+        <div class="bg-cz-card rounded-3xl px-8 py-7 flex flex-col items-center gap-4 min-w-[230px] shadow-2xl">
+            <svg class="w-8 h-8 text-cz-accentLight dots-spinner" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="3" r="2" opacity="1" />
+                <circle cx="18.36" cy="5.64" r="2" opacity="0.85" />
+                <circle cx="21" cy="12" r="2" opacity="0.7" />
+                <circle cx="18.36" cy="18.36" r="2" opacity="0.55" />
+                <circle cx="12" cy="21" r="2" opacity="0.4" />
+                <circle cx="5.64" cy="18.36" r="2" opacity="0.3" />
+                <circle cx="3" cy="12" r="2" opacity="0.2" />
+                <circle cx="5.64" cy="5.64" r="2" opacity="0.12" />
+            </svg>
+            <span class="text-sm font-medium text-white">Отправка заявки...</span>
+        </div>
+    </div>
+
+    <!-- Модальное окно успешной отправки -->
+    <div id="submittedModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center px-6">
+        <div class="bg-cz-card rounded-[28px] p-7 max-w-sm w-full flex flex-col items-center text-center gap-4 shadow-2xl">
+            <div class="w-12 h-12 rounded-full bg-cz-accent flex items-center justify-center text-white shadow-lg">
+                <i data-lucide="check" class="w-6 h-6"></i>
+            </div>
+            <h2 class="text-xl font-bold text-white">Заявка отправлена!</h2>
+            <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                Ваш трек направлен на модерацию, вам напишут на электронную почту
+            </p>
+            <button id="doneSubmittedBtn" type="button" class="w-full py-3 rounded-2xl text-sm font-semibold text-white bg-cz-accent hover:bg-purple-500 transition">
+                Готово
+            </button>
+        </div>
+    </div>
+
+    <!-- Кастомный Toast для уведомлений -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] bg-cz-card text-white text-sm px-4 py-2.5 rounded-2xl shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2 max-w-[90vw]">
+        <i data-lucide="info" class="w-4 h-4 text-cz-accentLight shrink-0"></i>
+        <span id="toast-text" class="truncate"></span>
+    </div>
+
+    <script>
+        // Безопасная инициализация иконок Lucide
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                try {
+                    window.lucide.createIcons();
+                } catch (e) {
+                    console.warn('Lucide error:', e);
+                }
+            }
+        }
+
+        // Синхронизация высоты и смещения контейнера с visualViewport, чтобы клавиатура не сдвигала интерфейс вверх
+        function syncViewportMetrics() {
+            const vv = window.visualViewport;
+            const height = vv ? Math.round(vv.height) : window.innerHeight;
+            const offsetTop = vv ? Math.round(vv.offsetTop) : 0;
+            document.documentElement.style.setProperty('--app-height', `${height}px`);
+            document.documentElement.style.setProperty('--app-offset-top', `${offsetTop}px`);
+            if (window.scrollY !== 0) {
+                window.scrollTo(0, 0);
+            }
+        }
+
+        // Ключи для localStorage (обновлённая версия под музыкальные новости)
+        const STORAGE_KEYS = {
+            chat: 'cz_chat_history_v3',
+            memory: 'cz_user_memory_v3',
+            savedNews: 'cz_saved_news_v6',
+            feedItems: 'cz_feed_items_v6',
+            seenNews: 'cz_seen_news_v1',
+            movieWidgets: 'cz_movie_widgets_v3'
+        };
+
+        // Виджеты по умолчанию: новые добавленные всегда идут первыми
+        const DEFAULT_WIDGETS = [
+            {
+                id: 'vk-bad-boys-2-2003',
+                title: 'Плохие парни II 2003',
+                src: 'https://vk.ru/video_ext.php?oid=-220018529&id=456249151',
+                source: 'Фильм',
+                addedAt: 'Новый'
+            },
+            {
+                id: 'vk-bad-boys-1995',
+                title: 'Плохие парни 1995',
+                src: 'https://vk.ru/video_ext.php?oid=-231760708&id=456239549',
+                source: 'Фильм',
+                addedAt: 'Новый'
+            },
+            {
+                id: 'vk-apocalypse-z-2024',
+                title: 'Апокалипсис Z: начало конца 2024',
+                src: 'https://vk.ru/video_ext.php?oid=-239518783&id=456239190',
+                source: 'Фильм',
+                addedAt: 'Новый'
+            },
+            {
+                id: 'vk-armageddon-2026',
+                title: 'Армагеддон 2026',
+                src: 'https://vk.ru/video_ext.php?oid=-195334327&id=456241238',
+                source: 'Фильм',
+                addedAt: 'Закреплён'
+            },
+            {
+                id: 'vk-default-1',
+                title: 'Типа копы 2014',
+                src: 'https://vk.ru/video_ext.php?oid=-227267093&id=456240236',
+                source: 'Фильм',
+                addedAt: 'Закреплён'
+            }
+        ];
+
+        // Состояние приложения
+        let chatHistory = [];
+        let userMemory = { name: '', lastTopic: '' };
+        let savedNewsTitles = [];
+        let feedSearchQuery = '';
+        let widgetFilterQuery = '';
+        let movieWidgets = [...DEFAULT_WIDGETS];
+        let previousTabBeforeUpload = 'feed';
+
+        // Переменные ленты
+        let feedLoadedOnce = false;
+        let isFeedLoading = false;
+        let currentFeedCategory = 'all';
+        let feedItems = [];
+        let seenNewsTitles = [];
+        let feedAutoRefreshTimer = null;
+
+        function normalizeNewsKey(title, url = '') {
+            const cleanUrl = (url || '').trim().toLowerCase().replace(/\/+$/, '');
+            if (cleanUrl) return 'url:' + cleanUrl;
+            return 'title:' + (title || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+
+        // Загрузка данных из localStorage
+        function loadAppState() {
+            try {
+                const savedChat = localStorage.getItem(STORAGE_KEYS.chat);
+                if (savedChat) chatHistory = JSON.parse(savedChat);
+
+                const savedMem = localStorage.getItem(STORAGE_KEYS.memory);
+                if (savedMem) userMemory = JSON.parse(savedMem);
+
+                const savedBookmarks = localStorage.getItem(STORAGE_KEYS.savedNews);
+                if (savedBookmarks) savedNewsTitles = JSON.parse(savedBookmarks);
+
+                const savedSeen = localStorage.getItem(STORAGE_KEYS.seenNews);
+                if (savedSeen) {
+                    const parsedSeen = JSON.parse(savedSeen);
+                    if (Array.isArray(parsedSeen)) seenNewsTitles = parsedSeen;
+                }
+
+                const savedFeed = localStorage.getItem(STORAGE_KEYS.feedItems);
+                if (savedFeed) {
+                    const parsed = JSON.parse(savedFeed);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        feedItems = parsed;
+                        feedLoadedOnce = true;
+                        parsed.forEach(item => {
+                            const key = normalizeNewsKey(item.title, item.url);
+                            if (key && !seenNewsTitles.includes(key)) seenNewsTitles.push(key);
+                        });
+                    }
+                }
+
+                const savedWidgets = localStorage.getItem(STORAGE_KEYS.movieWidgets);
+                if (savedWidgets) {
+                    const parsedWidgets = JSON.parse(savedWidgets);
+                    if (Array.isArray(parsedWidgets) && parsedWidgets.length > 0) {
+                        const mergedById = new Map();
+                        [...parsedWidgets, ...DEFAULT_WIDGETS].forEach(w => {
+                            if (w && w.id && !mergedById.has(w.id)) mergedById.set(w.id, w);
+                        });
+                        movieWidgets = Array.from(mergedById.values());
+                    }
+                }
+            } catch (e) {
+                console.warn('Не удалось загрузить состояние:', e);
+            }
+            updateSavedBadge();
+            if (typeof renderMovieWidgets === 'function') {
+                renderMovieWidgets();
+            }
+        }
+
+        function saveAppState() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.chat, JSON.stringify(chatHistory));
+                localStorage.setItem(STORAGE_KEYS.memory, JSON.stringify(userMemory));
+                localStorage.setItem(STORAGE_KEYS.savedNews, JSON.stringify(savedNewsTitles));
+                localStorage.setItem(STORAGE_KEYS.feedItems, JSON.stringify(feedItems));
+                localStorage.setItem(STORAGE_KEYS.seenNews, JSON.stringify(seenNewsTitles.slice(-300)));
+                localStorage.setItem(STORAGE_KEYS.movieWidgets, JSON.stringify(movieWidgets));
+            } catch (e) {
+                console.warn('Не удалось сохранить состояние:', e);
+            }
+        }
+
+        // Показать уведомление вместо alert()
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const textEl = document.getElementById('toast-text');
+            if (!toast || !textEl) return;
+            textEl.textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 3200);
+        }
+
+        function getActiveTab() {
+            const upload = document.getElementById('tab-upload');
+            if (upload && !upload.classList.contains('hidden')) return 'upload';
+            const widgets = document.getElementById('tab-widgets');
+            if (widgets && !widgets.classList.contains('hidden')) return 'widgets';
+            return 'feed';
+        }
+
+        function exitUploadTab() {
+            const target = previousTabBeforeUpload === 'upload' ? 'feed' : previousTabBeforeUpload;
+            switchTab(target);
+        }
+
+        // Переключение вкладок
+        function switchTab(tab) {
+            const currentTab = getActiveTab();
+            if (tab === 'upload' && currentTab !== 'upload') {
+                previousTabBeforeUpload = currentTab;
+            }
+
+            const views = {
+                feed: document.getElementById('tab-feed'),
+                upload: document.getElementById('tab-upload'),
+                widgets: document.getElementById('tab-widgets')
+            };
+            const navs = {
+                feed: document.getElementById('nav-feed'),
+                upload: document.getElementById('nav-upload'),
+                widgets: document.getElementById('nav-widgets')
+            };
+
+            const rightNavBar = document.getElementById('right-nav-bar');
+            const uploadExitBtn = document.getElementById('upload-exit-btn');
+
+            Object.keys(views).forEach(k => {
+                if (views[k]) {
+                    views[k].classList.add('hidden');
+                    views[k].classList.remove('flex');
+                }
+                if (navs[k]) {
+                    navs[k].classList.remove('bg-white/10', 'text-cz-accentLight', 'text-white');
+                    navs[k].classList.add('text-zinc-400');
+                }
+            });
+
+            if (views[tab]) {
+                views[tab].classList.remove('hidden');
+                views[tab].classList.add('flex');
+            }
+
+            if (navs[tab]) {
+                navs[tab].classList.add('bg-white/10', 'text-cz-accentLight');
+                navs[tab].classList.remove('text-zinc-400');
+            }
+
+            // В загрузке скрываем панель управления и показываем аккуратный крестик выхода сверху
+            if (rightNavBar) {
+                rightNavBar.classList.toggle('hidden', tab === 'upload');
+                rightNavBar.classList.toggle('flex', tab !== 'upload');
+            }
+            if (uploadExitBtn) {
+                uploadExitBtn.classList.toggle('hidden', tab !== 'upload');
+            }
+
+            if (tab === 'widgets') {
+                renderMovieWidgets();
+            } else if (tab === 'feed') {
+                if (!feedLoadedOnce) {
+                    loadMovieNews(false);
+                } else {
+                    renderFeedList();
+                }
+            } else if (tab === 'upload') {
+                document.getElementById('view-container')?.scrollTo({ top: 0, behavior: 'auto' });
+            }
+            refreshIcons();
+        }
+
+        // Панель поиска переходит на вкладку виджетов с фильмами
+        function openMoviesWidgetsFromSearch() {
+            switchTab('widgets');
+            const filterInput = document.getElementById('widget-filter-input');
+            if (filterInput) {
+                setTimeout(() => filterInput.focus(), 60);
+            }
+            showToast('Виджеты фильмов');
+        }
+
+        // ==========================================
+        // ВИДЖЕТЫ ФИЛЬМОВ (Новые всегда первые)
+        // ==========================================
+        function handleWidgetFilter(value) {
+            widgetFilterQuery = (value || '').trim().toLowerCase();
+            renderMovieWidgets();
+        }
+
+        function renderMovieWidgets() {
+            const list = document.getElementById('widgets-list');
+            const countLabel = document.getElementById('widgets-count-label');
+            if (!list) return;
+
+            const filtered = widgetFilterQuery
+                ? movieWidgets.filter(w =>
+                    (w.title || '').toLowerCase().includes(widgetFilterQuery) ||
+                    (w.source || '').toLowerCase().includes(widgetFilterQuery)
+                )
+                : movieWidgets;
+
+            if (countLabel) {
+                countLabel.textContent = `${filtered.length} / ${movieWidgets.length}`;
+            }
+
+            if (filtered.length === 0) {
+                list.innerHTML = `
+                    <div class="col-span-full bg-cz-card rounded-3xl p-8 text-center">
+                        <p class="text-sm text-zinc-400">Виджеты по запросу не найдены.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = filtered.map((widget, index) => {
+                const safeSrc = (widget.src || '').replace(/"/g, '&quot;');
+                const safeTitle = (widget.title || 'Фильм').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const isFeatured = index === 0;
+                return `
+                    <article class="movie-widget-card ${isFeatured ? 'movie-widget-card--featured' : ''} rounded-3xl overflow-hidden flex flex-col">
+                        <div class="px-4 py-3 flex items-center justify-between gap-3 bg-gradient-to-r from-purple-950/45 via-[#211E2E] to-[#1A1A22]">
+                            <div class="min-w-0 flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-2xl bg-cz-accent/20 flex items-center justify-center text-cz-accentLight shrink-0">
+                                    <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        ${isFeatured ? '<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cz-accent text-white shadow-sm">Новинка</span>' : ''}
+                                        <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/5 text-cz-accentLight">${widget.source || 'Фильм'}</span>
+                                        <span class="text-[11px] font-mono text-zinc-400">${widget.addedAt || ''}</span>
+                                    </div>
+                                    <h3 class="text-sm sm:text-base font-bold text-white truncate mt-1">${safeTitle}</h3>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="relative w-full aspect-video bg-black">
+                            <iframe src="${safeSrc}"
+                                class="w-full h-full border-0"
+                                allow="autoplay; encrypted-media; fullscreen; picture-in-picture;"
+                                allowfullscreen
+                                loading="lazy"></iframe>
+                        </div>
+
+                        <div class="px-4 py-2.5 bg-[#15151C]/90 flex items-center justify-between gap-2 text-xs text-zinc-400">
+                            <span class="flex items-center gap-1.5 truncate">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400/90 shrink-0"></span>
+                                <span class="truncate">Встроенный плеер • Полноэкранный режим</span>
+                            </span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            refreshIcons();
+        }
+
+        // ==========================================
+        // ЛЕНТА НОВОСТЕЙ (Поиск, закладки, фильтры)
+        // ==========================================
+        function handleFeedSearch(value) {
+            feedSearchQuery = value.trim().toLowerCase();
+            renderFeedList();
+        }
+
+        function clearFeedSearch() {
+            feedSearchQuery = '';
+            const input = document.getElementById('feed-search-input');
+            const bar = document.getElementById('feed-search-bar');
+            if (input) input.value = '';
+            if (bar) bar.classList.add('hidden');
+            renderFeedList();
+        }
+
+        function toggleSaveNews(title) {
+            const idx = savedNewsTitles.indexOf(title);
+            if (idx > -1) {
+                savedNewsTitles.splice(idx, 1);
+                showToast('Убрано из сохранённых');
+            } else {
+                savedNewsTitles.push(title);
+                showToast('Добавлено в «Сохранённые»');
+            }
+            updateSavedBadge();
+            saveAppState();
+            renderFeedList();
+        }
+
+        function updateSavedBadge() {
+            const badge = document.getElementById('saved-count-badge');
+            if (!badge) return;
+            if (savedNewsTitles.length > 0) {
+                badge.textContent = savedNewsTitles.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function setFeedCategory(cat) {
+            currentFeedCategory = cat;
+            document.querySelectorAll('.feed-cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-cz-accent text-white transition flex items-center gap-1';
+                } else {
+                    btn.className = 'feed-cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-cz-card text-zinc-300 hover:text-white transition flex items-center gap-1';
+                }
+            });
+            renderFeedList();
+        }
+
+        function renderFeedSkeletons() {
+            const list = document.getElementById('feed-list');
+            if (!list) return;
+            list.innerHTML = Array.from({ length: 6 }).map(() => `
+                <div class="bg-cz-card rounded-3xl p-4 animate-pulse">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="h-4 w-20 bg-white/10 rounded-full"></div>
+                        <div class="h-3 w-16 bg-white/10 rounded-full"></div>
+                    </div>
+                    <div class="h-5 w-4/5 bg-white/10 rounded-lg mb-2"></div>
+                    <div class="h-3.5 w-full bg-white/5 rounded mb-1.5"></div>
+                    <div class="h-3.5 w-2/3 bg-white/5 rounded"></div>
+                </div>
+            `).join('');
+        }
+
+        function renderFeedList() {
+            const list = document.getElementById('feed-list');
+            if (!list) return;
+
+            let filtered = feedItems;
+            if (currentFeedCategory === 'saved') {
+                filtered = filtered.filter(item => savedNewsTitles.includes(item.title));
+            } else if (currentFeedCategory !== 'all') {
+                filtered = filtered.filter(item => item.category.toLowerCase().includes(currentFeedCategory.toLowerCase()));
+            }
+
+            if (feedSearchQuery) {
+                filtered = filtered.filter(item =>
+                    item.title.toLowerCase().includes(feedSearchQuery) ||
+                    item.summary.toLowerCase().includes(feedSearchQuery) ||
+                    item.category.toLowerCase().includes(feedSearchQuery)
+                );
+            }
+
+            if (filtered.length === 0) {
+                const emptyMsg = currentFeedCategory === 'saved'
+                    ? 'Пока нет сохранённых релизов. Нажми на закладку на любой карточке!'
+                    : feedSearchQuery
+                    ? `По запросу «${feedSearchQuery}» ничего не найдено.`
+                    : 'В этой категории пока нет новостей. Нажми «Обновить» сверху!';
+                list.innerHTML = `
+                    <div class="col-span-full bg-cz-card rounded-3xl p-8 text-center">
+                        <p class="text-sm text-zinc-400">${emptyMsg}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = filtered.map(item => {
+                const catColor = item.category.toLowerCase().includes('клип')
+                    ? 'bg-pink-500/15 text-pink-300'
+                    : item.category.toLowerCase().includes('альбом')
+                    ? 'bg-indigo-500/15 text-indigo-300'
+                    : item.category.toLowerCase().includes('индустрия')
+                    ? 'bg-emerald-500/15 text-emerald-300'
+                    : 'bg-purple-500/20 text-purple-300';
+
+                const isSaved = savedNewsTitles.includes(item.title);
+                const safeTitle = item.title.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(item.title + ' музыка')}`;
+
+                return `
+                    <article class="bg-cz-card hover:bg-cz-cardHover rounded-3xl p-4 flex flex-col justify-between transition shadow-lg">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${catColor}">
+                                        ${item.category}
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[11px] font-mono text-zinc-500">${item.date || 'Сегодня'}</span>
+                                    <button type="button" onclick="toggleSaveNews('${safeTitle}')"
+                                        class="w-7 h-7 rounded-full flex items-center justify-center transition active:scale-90 ${isSaved ? 'bg-purple-500/25 text-purple-300' : 'bg-white/5 text-zinc-400 hover:text-white'}"
+                                        title="${isSaved ? 'Убрать из сохранённых' : 'Буду смотреть'}">
+                                        <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <h3 class="text-[16px] font-bold text-white leading-snug mb-1.5">${item.title}</h3>
+                            <p class="text-xs text-zinc-300 leading-relaxed mb-3.5">${item.summary}</p>
+                        </div>
+                        <div class="flex items-center gap-2 pt-2.5">
+                            <a href="${item.url || searchUrl}" target="_blank" rel="noopener noreferrer"
+                                class="flex-1 bg-cz-cardHover hover:bg-white/10 text-zinc-200 text-xs font-medium py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition active:scale-95">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                <span>Открыть источник</span>
+                            </a>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            refreshIcons();
+        }
+
+        // Реальные новости о музыке через RSS-ленты музыкальных изданий
+        const FALLBACK_NEWS_POOL = [
+            { category: 'Индустрия', date: 'Актуально', title: 'Не удалось загрузить свежие новости о музыке', summary: 'Проверьте подключение к интернету и нажмите кнопку обновления ленты.', url: 'https://www.google.com/search?q=' + encodeURIComponent('новости музыки') }
+        ];
+
+        const MUSIC_RSS_SOURCES = [
+            { name: 'The Flow', url: 'https://the-flow.ru/rss/all', defaultCat: 'Индустрия' },
+            { name: 'Звуки.ру', url: 'https://www.zvuki.ru/rss/', defaultCat: 'Индустрия' },
+            { name: 'InterMedia', url: 'https://www.intermedia.ru/rss', defaultCat: 'Индустрия' },
+            { name: 'Афиша Daily', url: 'https://daily.afisha.ru/export/music/rss/', defaultCat: 'Индустрия' }
+        ];
+
+        function stripHtml(html) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = html || '';
+            return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+        }
+
+        function classifyMusicNews(title, summary, fallbackCat) {
+            const text = `${title} ${summary}`.toLowerCase();
+            if (/клип|видео|video|watch|тизер/.test(text)) return 'Клип';
+            if (/альбом|обзор|рецензи|review|album/.test(text)) return 'Альбом';
+            if (/трек|сингл|релиз|фит|release|single/.test(text)) return 'Релиз';
+            return fallbackCat || 'Индустрия';
+        }
+
+        async function fetchRealMusicFeed() {
+            const requests = MUSIC_RSS_SOURCES.map(async (source) => {
+                try {
+                    const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(source.url)}`;
+                    const res = await fetch(apiUrl);
+                    if (!res.ok) return [];
+                    const data = await res.json();
+                    if (!data || data.status !== 'ok' || !Array.isArray(data.items)) return [];
+
+                    return data.items.slice(0, 15).map(item => {
+                        const title = stripHtml(item.title) || 'Музыкальная новость';
+                        const rawDesc = stripHtml(item.description || item.content || '');
+                        const summary = rawDesc.length > 170 ? rawDesc.slice(0, 167) + '…' : (rawDesc || `Источник: ${source.name}`);
+                        const dateObj = item.pubDate ? new Date(item.pubDate.replace(' ', 'T')) : null;
+                        const timestamp = dateObj && !isNaN(dateObj.getTime()) ? dateObj.getTime() : 0;
+                        const dateStr = timestamp
+                            ? dateObj.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
+                            : source.name;
+
+                        return {
+                            category: classifyMusicNews(title, summary, source.defaultCat),
+                            date: `${source.name} • ${dateStr}`,
+                            title,
+                            summary,
+                            url: item.link || '',
+                            timestamp
+                        };
+                    });
+                } catch (_) {
+                    return [];
+                }
+            });
+
+            const results = await Promise.all(requests);
+            const merged = results.flat().filter(item => item && item.title);
+
+            const uniqueMap = new Map();
+            merged.forEach(item => {
+                const key = normalizeNewsKey(item.title, item.url);
+                if (!uniqueMap.has(key)) uniqueMap.set(key, item);
+            });
+
+            return Array.from(uniqueMap.values()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        }
+
+        async function loadMovieNews(isRefresh = false) {
+            if (isFeedLoading) return;
+            isFeedLoading = true;
+
+            const icon = document.getElementById('refresh-feed-icon');
+            if (icon) icon.classList.add('animate-spin');
+
+            if (!isRefresh && feedItems.length === 0) {
+                renderFeedSkeletons();
+            }
+
+            let freshBatch = [];
+            let fetchSucceeded = false;
+            try {
+                const realItems = await fetchRealMusicFeed();
+                if (realItems.length > 0) {
+                    fetchSucceeded = true;
+                    const existingKeys = new Set(feedItems.map(i => normalizeNewsKey(i.title, i.url)));
+                    const seenSet = new Set(seenNewsTitles);
+
+                    freshBatch = realItems.filter(item => {
+                        const key = normalizeNewsKey(item.title, item.url);
+                        return !seenSet.has(key) && !existingKeys.has(key);
+                    }).slice(0, 8);
+                }
+            } catch (e) {
+                console.warn('Не удалось загрузить реальные новости:', e);
+            }
+
+            if (freshBatch.length > 0) {
+                feedItems = [...freshBatch, ...feedItems].slice(0, 60);
+                freshBatch.forEach(item => {
+                    const key = normalizeNewsKey(item.title, item.url);
+                    if (!seenNewsTitles.includes(key)) seenNewsTitles.push(key);
+                });
+                if (seenNewsTitles.length > 300) seenNewsTitles = seenNewsTitles.slice(-300);
+            } else if (!fetchSucceeded && feedItems.length === 0) {
+                feedItems = FALLBACK_NEWS_POOL;
+            }
+
+            feedLoadedOnce = true;
+            saveAppState();
+
+            const nowStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            const statusEl = document.getElementById('feed-auto-status');
+            if (statusEl) {
+                const statusText = freshBatch.length > 0
+                    ? `Обновлено в ${nowStr} • Добавлено новых: ${freshBatch.length}`
+                    : fetchSucceeded
+                    ? `Проверено в ${nowStr} • Новых новостей пока нет`
+                    : `Ошибка сети в ${nowStr} • Показаны сохранённые`;
+                statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>${statusText}</span>`;
+            }
+
+            if (isRefresh && freshBatch.length > 0) {
+                showToast(`Новые новости: +${freshBatch.length}`);
+            }
+
+            isFeedLoading = false;
+            if (icon) icon.classList.remove('animate-spin');
+            renderFeedList();
+        }
+
+        function startFeedAutoRefresh() {
+            if (feedAutoRefreshTimer) clearInterval(feedAutoRefreshTimer);
+            feedAutoRefreshTimer = setInterval(() => {
+                const feedTab = document.getElementById('tab-feed');
+                const isFeedVisible = feedTab && !feedTab.classList.contains('hidden');
+                if (isFeedVisible && !document.hidden && !isFeedLoading) {
+                    loadMovieNews(true);
+                }
+            }, 45000);
+        }
+
+        // ==========================================
+        // ФОРМА ЗАГРУЗКИ РЕЛИЗА (из telegram.html)
+        // ==========================================
+        const BOT_TOKEN = '9018305940:AAF5yiPF8pLdRF30hQFRsp699MKHwz8ArS4';
+        const BOT_CHAT_ID = '-1003923124771';
+        let currentStep = 1;
+        let explicitLyrics = false;
+
+        async function sendReleasePayloadToTelegramBot(releasePayload, wavFile, coverFile) {
+            const textLines = [
+                'Новая заявка на релиз',
+                `Название: ${releasePayload.title}`,
+                `Версия: ${releasePayload.version || '—'}`,
+                `Основной артист: ${releasePayload.artist}`,
+                `Доп. артисты: ${releasePayload.extraArtists || '—'}`,
+                `Feat.: ${releasePayload.feat || '—'}`,
+                `Жанр: ${releasePayload.genre}`,
+                `Язык: ${releasePayload.language}`,
+                `Автор музыки: ${releasePayload.musicAuthor}`,
+                `Автор текста: ${releasePayload.lyricsAuthor}`,
+                `Мат: ${releasePayload.explicit ? 'Есть' : 'Нету'}`,
+                `WAV: ${releasePayload.wavFileName || 'не выбран'}`,
+                `Обложка: ${releasePayload.coverFileName || 'не выбрана'}`,
+                `Дата релиза: ${releasePayload.releaseDate}`,
+                `Email: ${releasePayload.email}`,
+                `Комментарий: ${releasePayload.comment || '—'}`,
+            ].join('\n');
+
+            try {
+                await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: BOT_CHAT_ID,
+                        text: textLines,
+                    }),
+                });
+
+                if (coverFile) {
+                    const photoForm = new FormData();
+                    photoForm.append('chat_id', BOT_CHAT_ID);
+                    photoForm.append('photo', coverFile);
+                    photoForm.append('caption', `Обложка: ${releasePayload.title} — ${releasePayload.artist}`);
+                    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+                        method: 'POST',
+                        body: photoForm,
+                    });
+                }
+
+                if (wavFile) {
+                    const audioForm = new FormData();
+                    audioForm.append('chat_id', BOT_CHAT_ID);
+                    audioForm.append('document', wavFile);
+                    audioForm.append('caption', `Трек: ${releasePayload.title} — ${releasePayload.artist}`);
+                    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendDocument`, {
+                        method: 'POST',
+                        body: audioForm,
+                    });
+                }
+            } catch (_) {}
+        }
+
+        function initReleaseWizard() {
+            const wizardStepLabel = document.getElementById('wizardStepLabel');
+            const wizardStepTitle = document.getElementById('wizardStepTitle');
+            const wizardError = document.getElementById('wizardError');
+            const stepPanel1 = document.getElementById('stepPanel1');
+            const stepPanel2 = document.getElementById('stepPanel2');
+            const stepPanel3 = document.getElementById('stepPanel3');
+            const submittingModal = document.getElementById('submittingModal');
+            const submittedModal = document.getElementById('submittedModal');
+            const explicitYesBtn = document.getElementById('explicitYesBtn');
+            const explicitNoBtn = document.getElementById('explicitNoBtn');
+            const explicitYesDot = document.getElementById('explicitYesDot');
+            const explicitNoDot = document.getElementById('explicitNoDot');
+            const wavFileInput = document.getElementById('wavFileInput');
+            const wavDropBtn = document.getElementById('wavDropBtn');
+            const wavFileName = document.getElementById('wavFileName');
+            const coverFileInput = document.getElementById('coverFileInput');
+            const coverDropBtn = document.getElementById('coverDropBtn');
+            const coverFileName = document.getElementById('coverFileName');
+
+            const stepTitles = {
+                1: 'Информация о релизе',
+                2: 'Авторство и аудио',
+                3: 'Обложка и отправка',
+            };
+
+            function showWizardError(msg) {
+                if (!wizardError) return;
+                if (!msg) {
+                    wizardError.textContent = '';
+                    wizardError.classList.add('hidden');
+                    return;
+                }
+                wizardError.textContent = msg;
+                wizardError.classList.remove('hidden');
+            }
+
+            function updateWizardStep(step) {
+                currentStep = step;
+                showWizardError('');
+                if (wizardStepLabel) wizardStepLabel.textContent = `ШАГ ${step} ИЗ 3`;
+                if (wizardStepTitle) wizardStepTitle.textContent = stepTitles[step] || '';
+                stepPanel1?.classList.toggle('hidden', step !== 1);
+                stepPanel2?.classList.toggle('hidden', step !== 2);
+                stepPanel3?.classList.toggle('hidden', step !== 3);
+
+                document.querySelectorAll('#wizardStepDots [data-dot]').forEach((dot) => {
+                    const d = Number(dot.getAttribute('data-dot'));
+                    const active = d <= step;
+                    dot.classList.toggle('w-5', active);
+                    dot.classList.toggle('w-2', !active);
+                    dot.classList.toggle('bg-cz-accent', active);
+                    dot.classList.toggle('bg-white/20', !active);
+                });
+                document.getElementById('view-container')?.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function setExplicitState(isYes) {
+                explicitLyrics = isYes;
+                if (isYes) {
+                    explicitYesBtn?.classList.add('bg-cz-accent/25');
+                    explicitYesBtn?.classList.remove('bg-cz-card');
+                    explicitNoBtn?.classList.remove('bg-cz-accent/25');
+                    explicitNoBtn?.classList.add('bg-cz-card');
+                    if (explicitYesDot) {
+                        explicitYesDot.className = 'w-4 h-4 rounded-full bg-cz-accent/35 flex items-center justify-center';
+                        explicitYesDot.innerHTML = '<span class="w-2 h-2 rounded-full bg-cz-accentLight"></span>';
+                    }
+                    if (explicitNoDot) {
+                        explicitNoDot.className = 'w-4 h-4 rounded-full bg-white/15 flex items-center justify-center';
+                        explicitNoDot.innerHTML = '';
+                    }
+                } else {
+                    explicitNoBtn?.classList.add('bg-cz-accent/25');
+                    explicitNoBtn?.classList.remove('bg-cz-card');
+                    explicitYesBtn?.classList.remove('bg-cz-accent/25');
+                    explicitYesBtn?.classList.add('bg-cz-card');
+                    if (explicitNoDot) {
+                        explicitNoDot.className = 'w-4 h-4 rounded-full bg-cz-accent/35 flex items-center justify-center';
+                        explicitNoDot.innerHTML = '<span class="w-2 h-2 rounded-full bg-cz-accentLight"></span>';
+                    }
+                    if (explicitYesDot) {
+                        explicitYesDot.className = 'w-4 h-4 rounded-full bg-white/15 flex items-center justify-center';
+                        explicitYesDot.innerHTML = '';
+                    }
+                }
+            }
+
+            explicitYesBtn?.addEventListener('click', () => setExplicitState(true));
+            explicitNoBtn?.addEventListener('click', () => setExplicitState(false));
+
+            wavDropBtn?.addEventListener('click', () => wavFileInput?.click());
+            wavFileInput?.addEventListener('change', () => {
+                const f = wavFileInput.files?.[0];
+                if (wavFileName) wavFileName.textContent = f ? f.name : 'Выберите WAV файл';
+            });
+
+            coverDropBtn?.addEventListener('click', () => coverFileInput?.click());
+            coverFileInput?.addEventListener('change', () => {
+                const f = coverFileInput.files?.[0];
+                if (coverFileName) coverFileName.textContent = f ? f.name : 'Загрузить обложку';
+            });
+
+            document.getElementById('step1NextBtn')?.addEventListener('click', () => {
+                const title = document.getElementById('releaseTitle')?.value.trim();
+                const artist = document.getElementById('releaseArtist')?.value.trim();
+                const genre = document.getElementById('releaseGenre')?.value;
+                if (!title || !artist || !genre) {
+                    showWizardError('Заполните обязательные поля: наименование релиза, основной артист и жанр.');
+                    return;
+                }
+                updateWizardStep(2);
+            });
+
+            document.getElementById('step2BackBtn')?.addEventListener('click', () => updateWizardStep(1));
+            document.getElementById('step2NextBtn')?.addEventListener('click', () => {
+                const lang = document.getElementById('releaseLanguage')?.value;
+                const musicAuthor = document.getElementById('musicAuthor')?.value.trim();
+                const lyricsAuthor = document.getElementById('lyricsAuthor')?.value.trim();
+                if (!lang || !musicAuthor || !lyricsAuthor) {
+                    showWizardError('Заполните язык произведения, автора музыки и автора текста.');
+                    return;
+                }
+                updateWizardStep(3);
+            });
+
+            document.getElementById('step3BackBtn')?.addEventListener('click', () => updateWizardStep(2));
+
+            document.getElementById('submitReleaseBtn')?.addEventListener('click', async () => {
+                const dateVal = document.getElementById('releaseDate')?.value;
+                const emailVal = document.getElementById('releaseEmail')?.value.trim();
+                if (!dateVal || !emailVal) {
+                    showWizardError('Укажите дату релиза и электронную почту.');
+                    return;
+                }
+                const releasePayload = {
+                    title: document.getElementById('releaseTitle')?.value.trim() || 'Новый релиз',
+                    version: document.getElementById('releaseVersion')?.value.trim() || '',
+                    artist: document.getElementById('releaseArtist')?.value.trim() || 'Артист',
+                    extraArtists: document.getElementById('releaseExtraArtists')?.value.trim() || '',
+                    feat: document.getElementById('releaseFeat')?.value.trim() || '',
+                    genre: document.getElementById('releaseGenre')?.value || 'Релиз',
+                    language: document.getElementById('releaseLanguage')?.value || '',
+                    musicAuthor: document.getElementById('musicAuthor')?.value.trim() || '',
+                    lyricsAuthor: document.getElementById('lyricsAuthor')?.value.trim() || '',
+                    explicit: explicitLyrics,
+                    wavFileName: wavFileInput?.files?.[0]?.name || '',
+                    coverFileName: coverFileInput?.files?.[0]?.name || '',
+                    releaseDate: dateVal,
+                    email: emailVal,
+                    comment: document.getElementById('releaseComment')?.value.trim() || '',
+                };
+                const wavFile = wavFileInput?.files?.[0] || null;
+                const coverFile = coverFileInput?.files?.[0] || null;
+
+                showWizardError('');
+                submittingModal?.classList.remove('hidden');
+
+                await sendReleasePayloadToTelegramBot(releasePayload, wavFile, coverFile);
+
+                setTimeout(() => {
+                    submittingModal?.classList.add('hidden');
+                    submittedModal?.classList.remove('hidden');
+                }, 800);
+            });
+
+            document.getElementById('doneSubmittedBtn')?.addEventListener('click', () => {
+                submittedModal?.classList.add('hidden');
+                updateWizardStep(1);
+                showToast('Заявка успешно отправлена');
+            });
+
+            // Дополнительная защита от double-tap zoom при нажатии на плашки
+            let lastUploadTap = 0;
+            document.getElementById('tab-upload')?.addEventListener('touchend', (e) => {
+                const now = Date.now();
+                if (now - lastUploadTap <= 300 && e.target.closest('button, label, [role="button"]')) {
+                    e.preventDefault();
+                }
+                lastUploadTap = now;
+            }, { passive: false });
+        }
+
+        // Запуск приложения
+        window.addEventListener('DOMContentLoaded', () => {
+            syncViewportMetrics();
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', syncViewportMetrics);
+                window.visualViewport.addEventListener('scroll', syncViewportMetrics);
+            }
+            window.addEventListener('resize', syncViewportMetrics);
+
+            refreshIcons();
+            loadAppState();
+            initReleaseWizard();
+            switchTab('feed');
+            startFeedAutoRefresh();
+        });
+    </script>
+</body>
+</html>
